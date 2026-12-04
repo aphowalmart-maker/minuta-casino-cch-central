@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minuta del Casino - C&amp;CH CENTRAL</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  .tab-btn[aria-selected="true"] { background-color: #0071ce; color: white; }
+  .tab-btn[aria-selected="false"] { background-color: #e5e7eb; color: #1f2937; }
+</style>
+</head>
+<body class="bg-slate-50 min-h-screen pb-10">
+
+  <header class="bg-[#0071ce] text-white px-4 py-5 shadow sticky top-0 z-10">
+    <h1 class="text-xl font-bold text-center"> Minuta del Casino</h1>
+    <p id="header-local" class="text-center text-sm opacity-90"></p>
+  </header>
+
+  <main class="max-w-xl mx-auto px-4 mt-4">
+
+    <!-- Navegador de dia -->
+    <div class="flex items-center justify-between bg-white rounded-xl shadow p-3 mb-4">
+      <button id="btn-prev" aria-label="Dia anterior" class="px-3 py-2 rounded-lg bg-slate-200 text-slate-700 font-bold hover:bg-slate-300">&larr;</button>
+      <div class="text-center flex-1">
+        <p id="fecha-larga" class="font-semibold text-slate-800" aria-live="polite">—</p>
+        <p id="dia-especial" class="text-sm text-amber-600 font-medium"></p>
+      </div>
+      <button id="btn-next" aria-label="Dia siguiente" class="px-3 py-2 rounded-lg bg-slate-200 text-slate-700 font-bold hover:bg-slate-300">&rarr;</button>
+    </div>
+    <button id="btn-hoy" class="w-full mb-4 py-2 rounded-lg bg-slate-100 text-[#0071ce] font-semibold border border-[#0071ce] hidden">
+      Volver a hoy
+    </button>
+
+    <!-- Tabs -->
+    <div role="tablist" aria-label="Tiempos de comida" class="grid grid-cols-3 gap-2 mb-4">
+      <button class="tab-btn rounded-lg py-2 font-semibold text-sm" role="tab" id="tabbtn-desayuno" aria-selected="true" aria-controls="panel-desayuno">Desayuno/Once</button>
+      <button class="tab-btn rounded-lg py-2 font-semibold text-sm" role="tab" id="tabbtn-almuerzo" aria-selected="false" aria-controls="panel-almuerzo">Almuerzo</button>
+      <button class="tab-btn rounded-lg py-2 font-semibold text-sm" role="tab" id="tabbtn-cena" aria-selected="false" aria-controls="panel-cena">Cena</button>
+    </div>
+
+    <section id="panel-desayuno" role="tabpanel" aria-labelledby="tabbtn-desayuno" class="space-y-3"></section>
+    <section id="panel-almuerzo" role="tabpanel" aria-labelledby="tabbtn-almuerzo" class="space-y-3 hidden"></section>
+    <section id="panel-cena" role="tabpanel" aria-labelledby="tabbtn-cena" class="space-y-3 hidden"></section>
+
+    <p id="sin-datos" class="hidden text-center text-slate-500 mt-10">Sin minuta para este dia.</p>
+  </main>
+
+  <footer class="text-center text-xs text-slate-400 mt-8">
+    <span id="footer-fuente"></span>
+  </footer>
+
+<script id="menu-data" type="application/json">
+__MENU_DATA_JSON__
+</script>
+<script>
+const DATA = JSON.parse(document.getElementById('menu-data').textContent);
+const dias = DATA.dias;
+const diasPorFecha = Object.fromEntries(dias.map(d => [d.fecha, d]));
+const fechasOrdenadas = dias.map(d => d.fecha);
+
+document.getElementById('header-local').textContent = `${DATA.local} · ${DATA.mes}`;
+document.getElementById('footer-fuente').textContent = `Fuente: ${DATA.generado}`;
+
+function hoyISO() {
+  const n = new Date();
+  const m = String(n.getMonth() + 1).padStart(2, '0');
+  const d = String(n.getDate()).padStart(2, '0');
+  return `${n.getFullYear()}-${m}-${d}`;
+}
+
+let fechaActual = fechasOrdenadas.includes(hoyISO()) ? hoyISO() : fechasOrdenadas[0];
+
+function fmtFechaLarga(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  const fecha = new Date(y, m - 1, d);
+  return fecha.toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long' });
+}
+
+function tagCard(label, value) {
+  if (!value) return '';
+  return `<div class="bg-white rounded-xl shadow p-3">
+    <p class="text-xs uppercase tracking-wide text-slate-400 font-semibold">${label}</p>
+    <p class="text-slate-800">${Array.isArray(value) ? value.join(' · ') : value}</p>
+  </div>`;
+}
+
+function renderDesayuno(d) {
+  const b = d.desayuno;
+  return [
+    tagCard('Sándwich', b.sandwich),
+    tagCard('Fruta', b.fruta),
+    tagCard('Lácteo', b.lacteo),
+    tagCard('Porción líquida', b.porcion_liquida),
+  ].join('');
+}
+
+function renderAlmuerzo(d) {
+  const a = d.almuerzo;
+  return [
+    tagCard('Sopa o crema', a.sopa_crema),
+    tagCard('Salad bar', a.salad_bar),
+    tagCard('Plato de fondo', a.plato_fondo),
+    tagCard('Hipocalórico', a.hipocalorico),
+    tagCard('Energético', a.energetico),
+    tagCard('Postres', a.postres),
+    tagCard('Bebestible celebración', a.bebestible),
+  ].join('');
+}
+
+function renderCena(d) {
+  const c = d.cena;
+  return [
+    tagCard('Sopa o crema', c.sopa_crema),
+    tagCard('Salad bar', c.salad_bar),
+    tagCard('Plato de fondo', c.plato_fondo),
+    tagCard('Postres', c.postres),
+    tagCard('Bebestible celebración', c.bebestible),
+  ].join('');
+}
+
+function render() {
+  const d = diasPorFecha[fechaActual];
+  const sinDatos = document.getElementById('sin-datos');
+  const panels = ['desayuno', 'almuerzo', 'cena'];
+
+  document.getElementById('fecha-larga').textContent = fmtFechaLarga(fechaActual);
+  document.getElementById('dia-especial').textContent = d && d.especial ? ` ${d.especial}` : '';
+
+  document.getElementById('btn-hoy').classList.toggle('hidden', fechaActual === hoyISO());
+  document.getElementById('btn-prev').disabled = fechaActual === fechasOrdenadas[0];
+  document.getElementById('btn-next').disabled = fechaActual === fechasOrdenadas[fechasOrdenadas.length - 1];
+
+  if (!d) {
+    sinDatos.classList.remove('hidden');
+    panels.forEach(p => document.getElementById(`panel-${p}`).innerHTML = '');
+    return;
+  }
+  sinDatos.classList.add('hidden');
+  document.getElementById('panel-desayuno').innerHTML = renderDesayuno(d);
+  document.getElementById('panel-almuerzo').innerHTML = renderAlmuerzo(d);
+  document.getElementById('panel-cena').innerHTML = renderCena(d);
+}
+
+function cambiarDia(offset) {
+  const idx = fechasOrdenadas.indexOf(fechaActual);
+  const nuevoIdx = idx + offset;
+  if (nuevoIdx >= 0 && nuevoIdx < fechasOrdenadas.length) {
+    fechaActual = fechasOrdenadas[nuevoIdx];
+    render();
+  }
+}
+
+document.getElementById('btn-prev').addEventListener('click', () => cambiarDia(-1));
+document.getElementById('btn-next').addEventListener('click', () => cambiarDia(1));
+document.getElementById('btn-hoy').addEventListener('click', () => { fechaActual = hoyISO(); render(); });
+
+const tabs = ['desayuno', 'almuerzo', 'cena'];
+tabs.forEach(t => {
+  document.getElementById(`tabbtn-${t}`).addEventListener('click', () => {
+    tabs.forEach(other => {
+      const selected = other === t;
+      document.getElementById(`tabbtn-${other}`).setAttribute('aria-selected', selected);
+      document.getElementById(`panel-${other}`).classList.toggle('hidden', !selected);
+    });
+  });
+});
+
+render();
+</script>
+</body>
+</html>

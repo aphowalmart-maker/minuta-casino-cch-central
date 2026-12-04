@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Afiche - Minuta del Casino</title>
+<style>
+  @page { size: A4; margin: 0; }
+  body {
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    background: #f1f5f9;
+  }
+  .afiche {
+    width: 210mm;
+    height: 297mm;
+    background: white;
+    box-shadow: 0 0 20px rgba(0,0,0,0.15);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20mm;
+    box-sizing: border-box;
+  }
+  .franja { background: #0071ce; color: white; width: 100%; padding: 14mm 0; border-radius: 10px; }
+  .franja h1 { margin: 0; font-size: 34pt; }
+  .franja p { margin: 4mm 0 0; font-size: 15pt; opacity: 0.95; }
+  .qr-box { margin: 18mm 0; padding: 10mm; border: 4px solid #0071ce; border-radius: 16px; }
+  .qr-box img { width: 90mm; height: 90mm; display: block; }
+  .instrucciones { font-size: 16pt; color: #1f2937; max-width: 140mm; line-height: 1.5; }
+  .pasos { text-align: left; font-size: 13pt; color: #334155; margin-top: 8mm; }
+  .pasos li { margin-bottom: 3mm; }
+  @media print {
+    body { background: white; }
+    .afiche { box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="afiche">
+    <div class="franja">
+      <h1>Minuta del Casino</h1>
+      <p>C&amp;CH CENTRAL &middot; Diciembre 2026</p>
+    </div>
+
+    <div class="qr-box">
+      <img src="data:image/png;base64,__QR_BASE64__" alt="Codigo QR con la minuta diaria del casino">
+    </div>
+
+    <p class="instrucciones"><strong>Escanea el codigo con la camara de tu celular</strong><br>
+    y revisa que hay de Desayuno, Almuerzo y Cena hoy.</p>
+
+    <ol class="pasos">
+      <li>Abre la camara de tu telefono.</li>
+      <li>Apunta al codigo QR (sin necesidad de apps extra).</li>
+      <li>Toca el aviso que aparece en pantalla.</li>
+      <li>La pagina se actualiza sola cada dia, siempre muestra el menu de hoy.</li>
+    </ol>
+  </div>
+</body>
+</html>
