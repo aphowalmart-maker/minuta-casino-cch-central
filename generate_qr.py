@@ -1,7 +1,7 @@
 """Genera el QR de la minuta del casino en alta resolucion (apto para imprimir)."""
 import qrcode
 
-URL = "https://puppy.walmart.com/sharing/a0h0r4y/minuta-casino-cch-central"
+URL = "https://aphowalmart-maker.github.io/minuta-casino-cch-central/"
 
 qr = qrcode.QRCode(
     version=None,
