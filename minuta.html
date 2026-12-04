@@ -20,6 +20,7 @@
   body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 0; }
   .tab-btn[aria-selected="true"] { background-color: #0071ce; color: white; }
   .tab-btn[aria-selected="false"] { background-color: #e5e7eb; color: #1f2937; }
+  .tab-sub { display: block; font-size: .65rem; font-weight: 500; opacity: .85; }
 
   .bg-slate-50 { background-color: #f8fafc; }
   .min-h-screen { min-height: 100vh; }
@@ -130,7 +131,7 @@
 
     <!-- Tabs -->
     <div role="tablist" aria-label="Tiempos de comida" class="grid grid-cols-3 gap-2 mb-4">
-      <button class="tab-btn rounded-lg py-2 font-semibold text-xs" role="tab" id="tabbtn-desayuno" aria-selected="true" aria-controls="panel-desayuno" aria-label="Desayuno y Once">Desayuno</button>
+      <button class="tab-btn rounded-lg py-2 font-semibold text-xs" role="tab" id="tabbtn-desayuno" aria-selected="true" aria-controls="panel-desayuno" aria-label="Desayuno y Once">Desayuno<span class="tab-sub">y Once</span></button>
       <button class="tab-btn rounded-lg py-2 font-semibold text-xs" role="tab" id="tabbtn-almuerzo" aria-selected="false" aria-controls="panel-almuerzo">Almuerzo</button>
       <button class="tab-btn rounded-lg py-2 font-semibold text-xs" role="tab" id="tabbtn-cena" aria-selected="false" aria-controls="panel-cena">Cena</button>
     </div>
