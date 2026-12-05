@@ -55,9 +55,15 @@
   <header class="bg-brand text-white">
     <h1>Checklist de Cumplimiento</h1>
     <p id="header-local"></p>
+    <p id="header-local-codigo" style="margin:.15rem 0 0;text-align:center;font-size:.85rem;font-weight:700;"></p>
   </header>
 
   <main>
+    <p id="sin-local" style="display:none;background:#fef3c7;border:1px solid #fbbf24;border-radius:.75rem;padding:1rem;text-align:center;color:#92400e;margin-bottom:1rem;">
+      Falta indicar el local en el link (ej. <code>?local=N002</code>).<br>
+      Pedile a tu supervisor el link correcto para tu local, o revisa el
+      <a href="selector_locales.html" style="color:#0071ce;font-weight:700;">selector de locales</a>.
+    </p>
     <div class="day-nav">
       <button class="nav-arrow" id="btn-prev" aria-label="Dia anterior">&larr;</button>
       <div class="fecha" id="fecha-larga" aria-live="polite">&mdash;</div>
@@ -89,6 +95,9 @@
 <script id="menu-data" type="application/json">
 __MENU_DATA_JSON__
 </script>
+<script id="locales-data" type="application/json">
+__LOCALES_JSON__
+</script>
 <script>
 // URL del Google Apps Script deployado como Web App (doGet/doPost).
 // Se reemplaza en build_checklist.py cuando el supervisor termina el
@@ -97,11 +106,25 @@ __MENU_DATA_JSON__
 const API_URL = "__APPS_SCRIPT_URL__";
 
 const DATA = JSON.parse(document.getElementById('menu-data').textContent);
+const LOCALES = JSON.parse(document.getElementById('locales-data').textContent);
 const dias = DATA.dias;
 const diasPorFecha = Object.fromEntries(dias.map(d => [d.fecha, d]));
 const fechasOrdenadas = dias.map(d => d.fecha);
 
+// --- Local: viene por query string, ej. checklist.html?local=N002 ---
+const params = new URLSearchParams(window.location.search);
+const LOCAL = params.get('local');
+const localInfo = LOCALES.find(l => l.codigo === LOCAL);
+
+if (!LOCAL) {
+  document.getElementById('sin-local').style.display = 'block';
+  document.querySelectorAll('.day-nav, .sync-bar, .tabs, #panel-desayuno, #panel-almuerzo, #panel-cena').forEach(el => el.style.display = 'none');
+}
+
 document.getElementById('header-local').textContent = `${DATA.local} · ${DATA.mes}`;
+document.getElementById('header-local-codigo').textContent = LOCAL
+  ? `Local ${LOCAL}${localInfo ? ' · ' + localInfo.mercado_label + ' (' + localInfo.mercado + ')' : ''}`
+  : '';
 document.getElementById('footer-fuente').textContent = `Fuente: ${DATA.generado}`;
 
 function hoyISO() {
@@ -168,7 +191,7 @@ function apiDisponible() {
 }
 
 function claveLocalStorage(fecha) {
-  return `checklist_minuta_${fecha}`;
+  return `checklist_minuta_${LOCAL}_${fecha}`;
 }
 
 async function cargarChecksDelDia(fecha) {
@@ -177,7 +200,7 @@ async function cargarChecksDelDia(fecha) {
   if (apiDisponible()) {
     document.getElementById('sync-status').textContent = 'Cargando ticks guardados...';
     try {
-      const resp = await fetch(`${API_URL}?fecha=${fecha}`);
+      const resp = await fetch(`${API_URL}?fecha=${fecha}&local=${LOCAL}`);
       const filas = await resp.json();
       filas.forEach(f => {
         checksDelDia[claveItem(f.tiempo, f.categoria, f.item)] = Boolean(f.checked);
@@ -202,7 +225,7 @@ async function guardarCheck(fecha, tiempo, categoria, item, checked) {
         method: 'POST',
         // text/plain evita el preflight CORS que Apps Script no maneja bien
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ fecha, tiempo, categoria, item, checked }),
+        body: JSON.stringify({ fecha, tiempo, categoria, item, checked, local: LOCAL }),
       });
     } catch (err) {
       document.getElementById('sync-status').textContent = 'No se pudo guardar (revisa conexion).';
@@ -281,6 +304,7 @@ function renderPanel(tiempo, items, etiqueta) {
 }
 
 async function render() {
+  if (!LOCAL) return; // sin local en la URL, la UI ya quedo oculta arriba
   const d = diasPorFecha[fechaActual];
   document.getElementById('fecha-larga').textContent = fmtFechaLarga(fechaActual);
   document.getElementById('btn-prev').disabled = fechaActual === fechasOrdenadas[0];

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Selector de Local - Checklist Minuta Casino</title>
+<meta name="theme-color" content="#0071ce">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 0; background: #f8fafc; }
+  header { background: #0071ce; color: #fff; padding: 1rem; text-align: center; position: sticky; top: 0; }
+  header h1 { margin: 0; font-size: 1.1rem; }
+  header p { margin: .25rem 0 0; font-size: .8rem; opacity: .9; }
+  main { max-width: 36rem; margin: 0 auto; padding: 1rem; }
+  input#buscar { width: 100%; padding: .75rem; border-radius: .75rem; border: 1px solid #cbd5e1; margin-bottom: 1rem; font-size: 1rem; }
+  .grupo-titulo { font-weight: 700; color: #1e293b; margin: 1rem 0 .5rem; font-size: .9rem; text-transform: uppercase; letter-spacing: .03em; }
+  a.local-link { display: flex; justify-content: space-between; align-items: center; background: #fff; border-radius: .75rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); padding: .85rem 1rem; margin-bottom: .5rem; text-decoration: none; color: #1e293b; }
+  a.local-link:hover { background: #eff6ff; }
+  a.local-link .codigo { font-weight: 700; color: #0071ce; }
+  a.local-link .flecha { color: #94a3b8; }
+  .sin-resultados { text-align: center; color: #64748b; margin-top: 2rem; display: none; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Checklist de Cumplimiento</h1>
+    <p>Elegi tu local (Mercado 12 y Mercado 14)</p>
+  </header>
+  <main>
+    <input type="text" id="buscar" placeholder="Buscar por codigo de local (ej. N002)" aria-label="Buscar local">
+    <div id="listado"></div>
+    <p class="sin-resultados" id="sin-resultados">No se encontro ningun local con ese texto.</p>
+  </main>
+
+<script id="locales-data" type="application/json">
+__LOCALES_JSON__
+</script>
+<script>
+const LOCALES = JSON.parse(document.getElementById('locales-data').textContent);
+
+function render(filtro) {
+  const listado = document.getElementById('listado');
+  const texto = (filtro || '').trim().toUpperCase();
+  const filtrados = LOCALES.filter(l => l.codigo.includes(texto) || l.mercado_label.toUpperCase().includes(texto));
+
+  document.getElementById('sin-resultados').style.display = filtrados.length === 0 ? 'block' : 'none';
+
+  const porMercado = {};
+  filtrados.forEach(l => {
+    porMercado[l.mercado] = porMercado[l.mercado] || [];
+    porMercado[l.mercado].push(l);
+  });
+
+  listado.innerHTML = Object.keys(porMercado).sort().map(mercado => {
+    const items = porMercado[mercado].map(l => `
+      <a class="local-link" href="checklist.html?local=${l.codigo}">
+        <span><span class="codigo">${l.codigo}</span> &middot; ${l.mercado_label}</span>
+        <span class="flecha">&rarr;</span>
+      </a>`).join('');
+    return `<p class="grupo-titulo">${mercado} &middot; ${porMercado[mercado][0].mercado_label}</p>${items}`;
+  }).join('');
+}
+
+document.getElementById('buscar').addEventListener('input', (e) => render(e.target.value));
+render('');
+</script>
+</body>
+</html>

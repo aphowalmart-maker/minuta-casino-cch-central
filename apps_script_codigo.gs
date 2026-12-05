@@ -1,6 +1,6 @@
 // Apps Script "motor" para el Checklist de Cumplimiento de la Minuta.
 // Guarda y lee ticks desde la primera pestana de esta misma planilla.
-// Columnas esperadas en la fila 1: fecha | tiempo | categoria | item | checked | checked_at
+// Columnas esperadas en la fila 1: fecha | tiempo | categoria | item | checked | checked_at | local
 
 function getSheet_() {
   return SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
@@ -8,12 +8,13 @@ function getSheet_() {
 
 function doGet(e) {
   var fecha = e.parameter.fecha;
+  var local = e.parameter.local;
   var sheet = getSheet_();
   var data = sheet.getDataRange().getValues();
   var result = [];
 
   for (var i = 1; i < data.length; i++) {
-    if (String(data[i][0]) === fecha) {
+    if (String(data[i][0]) === fecha && String(data[i][6]) === local) {
       result.push({
         tiempo: data[i][1],
         categoria: data[i][2],
@@ -39,7 +40,8 @@ function doPost(e) {
       String(data[i][0]) === body.fecha &&
       String(data[i][1]) === body.tiempo &&
       String(data[i][2]) === body.categoria &&
-      String(data[i][3]) === body.item
+      String(data[i][3]) === body.item &&
+      String(data[i][6]) === body.local
     ) {
       rowIndex = i + 1; // +1 porque getRange es 1-indexado
       break;
@@ -52,7 +54,7 @@ function doPost(e) {
     sheet.getRange(rowIndex, 5).setValue(body.checked);
     sheet.getRange(rowIndex, 6).setValue(ahora);
   } else {
-    sheet.appendRow([body.fecha, body.tiempo, body.categoria, body.item, body.checked, ahora]);
+    sheet.appendRow([body.fecha, body.tiempo, body.categoria, body.item, body.checked, ahora, body.local]);
   }
 
   return ContentService
