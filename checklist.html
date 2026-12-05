@@ -1960,42 +1960,60 @@ function claveItem(tiempo, categoria, item) {
   return `${tiempo}|${categoria}|${item}`;
 }
 
-// --- Sincronizacion con Google Sheets (via Apps Script Web App) ---
+// --- Sincronizacion con Google Sheets (via Apps Script Web App), con
+// respaldo en localStorage cuando no hay API conectada todavia (asi los
+// ticks por lo menos quedan guardados en ESTE dispositivo entre visitas,
+// aunque no se compartan con otros celulares/PCs). ---
 function apiDisponible() {
   return API_URL && !API_URL.startsWith('__');
 }
 
+function claveLocalStorage(fecha) {
+  return `checklist_minuta_${fecha}`;
+}
+
 async function cargarChecksDelDia(fecha) {
   checksDelDia = {};
-  if (!apiDisponible()) {
-    document.getElementById('sync-status').textContent = 'Sin conexion a la planilla (modo solo local).';
+
+  if (apiDisponible()) {
+    document.getElementById('sync-status').textContent = 'Cargando ticks guardados...';
+    try {
+      const resp = await fetch(`${API_URL}?fecha=${fecha}`);
+      const filas = await resp.json();
+      filas.forEach(f => {
+        checksDelDia[claveItem(f.tiempo, f.categoria, f.item)] = Boolean(f.checked);
+      });
+      document.getElementById('sync-status').textContent = 'Sincronizado con la planilla (compartido).';
+    } catch (err) {
+      document.getElementById('sync-status').textContent = 'No se pudo conectar a la planilla, mostrando vacio.';
+    }
     return;
   }
-  document.getElementById('sync-status').textContent = 'Cargando ticks guardados...';
-  try {
-    const resp = await fetch(`${API_URL}?fecha=${fecha}`);
-    const filas = await resp.json();
-    filas.forEach(f => {
-      checksDelDia[claveItem(f.tiempo, f.categoria, f.item)] = Boolean(f.checked);
-    });
-    document.getElementById('sync-status').textContent = 'Sincronizado con la planilla.';
-  } catch (err) {
-    document.getElementById('sync-status').textContent = 'No se pudo conectar a la planilla, mostrando vacio.';
-  }
+
+  // Sin API conectada: leemos lo guardado localmente en este dispositivo.
+  const guardado = localStorage.getItem(claveLocalStorage(fecha));
+  checksDelDia = guardado ? JSON.parse(guardado) : {};
+  document.getElementById('sync-status').textContent = 'Guardado en este dispositivo (no se comparte con otros celulares/PC).';
 }
 
 async function guardarCheck(fecha, tiempo, categoria, item, checked) {
-  if (!apiDisponible()) return;
-  try {
-    await fetch(API_URL, {
-      method: 'POST',
-      // text/plain evita el preflight CORS que Apps Script no maneja bien
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ fecha, tiempo, categoria, item, checked }),
-    });
-  } catch (err) {
-    document.getElementById('sync-status').textContent = 'No se pudo guardar (revisa conexion).';
+  if (apiDisponible()) {
+    try {
+      await fetch(API_URL, {
+        method: 'POST',
+        // text/plain evita el preflight CORS que Apps Script no maneja bien
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ fecha, tiempo, categoria, item, checked }),
+      });
+    } catch (err) {
+      document.getElementById('sync-status').textContent = 'No se pudo guardar (revisa conexion).';
+    }
+    return;
   }
+
+  // Sin API conectada: guardamos en localStorage (checksDelDia ya viene
+  // actualizado en memoria por quien llama a esta funcion).
+  localStorage.setItem(claveLocalStorage(fecha), JSON.stringify(checksDelDia));
 }
 
 // --- Render ---
