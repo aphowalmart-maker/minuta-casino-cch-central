@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checklist de Cumplimiento - Minuta Casino C&amp;CH CENTRAL</title>
+<meta name="theme-color" content="#0071ce">
+<style>
+  /* Mismo enfoque que minuta.html: CSS propio, 0 dependencias de CDN
+     externo para que la pagina se vea bien en cualquier red. */
+  *, *::before, *::after { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 0; background: #f8fafc; }
+  .bg-brand { background-color: #0071ce; }
+  .text-white { color: #fff; }
+  header { padding: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); position: sticky; top: 0; z-index: 10; }
+  header h1 { margin: 0; font-size: 1.1rem; text-align: center; }
+  header p { margin: .25rem 0 0; text-align: center; font-size: .8rem; opacity: .9; }
+  main { max-width: 36rem; margin: 0 auto; padding: 1rem; padding-bottom: 3rem; }
+
+  .day-nav { display: flex; align-items: center; justify-content: space-between; background: #fff; border-radius: .75rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); padding: .75rem; margin-bottom: 1rem; gap: .5rem; }
+  .day-nav button.nav-arrow { padding: .5rem .75rem; border-radius: .5rem; background: #e2e8f0; border: none; font-weight: 700; cursor: pointer; }
+  .day-nav .fecha { font-weight: 600; color: #1e293b; text-align: center; flex: 1; }
+
+  .sync-bar { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: 1rem; font-size: .8rem; color: #64748b; }
+  .sync-bar button { padding: .4rem .75rem; border-radius: .5rem; border: 1px solid #94a3b8; background: #fff; cursor: pointer; font-size: .75rem; }
+
+  .tabs { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: .5rem; margin-bottom: 1rem; }
+  .tab-btn { border: none; border-radius: .5rem; padding: .5rem; font-weight: 600; font-size: .75rem; cursor: pointer; background: #e5e7eb; color: #1f2937; }
+  .tab-btn[aria-selected="true"] { background-color: #0071ce; color: #fff; }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .progreso-wrap { background: #fff; border-radius: .75rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); padding: 1rem; margin-bottom: 1rem; }
+  .progreso-label { display: flex; justify-content: space-between; font-weight: 600; color: #1e293b; margin-bottom: .5rem; font-size: .9rem; }
+  .progreso-barra-bg { background: #e2e8f0; border-radius: 9999px; height: .75rem; overflow: hidden; }
+  .progreso-barra-fill { height: 100%; background: #16a34a; transition: width .2s ease; }
+  .progreso-barra-fill.baja { background: #dc2626; }
+  .progreso-barra-fill.media { background: #d97706; }
+
+  .item-card { background: #fff; border-radius: .75rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); padding: .75rem 1rem; margin-bottom: .6rem; display: flex; align-items: center; gap: .75rem; }
+  .item-card label { flex: 1; cursor: pointer; }
+  .item-card .categoria { display: block; font-size: .7rem; text-transform: uppercase; letter-spacing: .03em; color: #94a3b8; font-weight: 600; }
+  .item-card .texto { display: block; color: #1e293b; }
+  .item-card input[type="checkbox"] { width: 1.5rem; height: 1.5rem; flex-shrink: 0; cursor: pointer; accent-color: #16a34a; }
+  .item-card.checked { background: #f0fdf4; }
+
+  .sin-datos { text-align: center; color: #64748b; margin-top: 2rem; }
+
+  footer { text-align: center; font-size: .7rem; color: #94a3b8; margin-top: 1rem; }
+</style>
+</head>
+<body>
+
+  <header class="bg-brand text-white">
+    <h1>Checklist de Cumplimiento</h1>
+    <p id="header-local"></p>
+  </header>
+
+  <main>
+    <div class="day-nav">
+      <button class="nav-arrow" id="btn-prev" aria-label="Dia anterior">&larr;</button>
+      <div class="fecha" id="fecha-larga" aria-live="polite">&mdash;</div>
+      <button class="nav-arrow" id="btn-next" aria-label="Dia siguiente">&rarr;</button>
+    </div>
+
+    <div class="sync-bar">
+      <span id="sync-status">Cargando ticks guardados...</span>
+      <button id="btn-refrescar" type="button">Actualizar</button>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Tiempos de comida">
+      <button class="tab-btn" role="tab" id="tabbtn-desayuno" aria-selected="true" aria-controls="panel-desayuno">Desayuno<br>y Once</button>
+      <button class="tab-btn" role="tab" id="tabbtn-almuerzo" aria-selected="false" aria-controls="panel-almuerzo">Almuerzo</button>
+      <button class="tab-btn" role="tab" id="tabbtn-cena" aria-selected="false" aria-controls="panel-cena">Cena</button>
+    </div>
+
+    <section id="panel-desayuno" role="tabpanel" aria-labelledby="tabbtn-desayuno" class="panel active"></section>
+    <section id="panel-almuerzo" role="tabpanel" aria-labelledby="tabbtn-almuerzo" class="panel"></section>
+    <section id="panel-cena" role="tabpanel" aria-labelledby="tabbtn-cena" class="panel"></section>
+
+    <p id="sin-datos" class="sin-datos" style="display:none;">Sin minuta para este dia.</p>
+  </main>
+
+  <footer>
+    <span id="footer-fuente"></span> &middot; Checklist interno, solo para supervisor
+  </footer>
+
+<script id="menu-data" type="application/json">
+__MENU_DATA_JSON__
+</script>
+<script>
+// URL del Google Apps Script deployado como Web App (doGet/doPost).
+// Se reemplaza en build_checklist.py cuando el supervisor termina el
+// setup de la Sheet. Mientras tanto queda en modo "solo local" (sin
+// sincronizar entre dispositivos) para poder probar la UI igual.
+const API_URL = "__APPS_SCRIPT_URL__";
+
+const DATA = JSON.parse(document.getElementById('menu-data').textContent);
+const dias = DATA.dias;
+const diasPorFecha = Object.fromEntries(dias.map(d => [d.fecha, d]));
+const fechasOrdenadas = dias.map(d => d.fecha);
+
+document.getElementById('header-local').textContent = `${DATA.local} · ${DATA.mes}`;
+document.getElementById('footer-fuente').textContent = `Fuente: ${DATA.generado}`;
+
+function hoyISO() {
+  const n = new Date();
+  const m = String(n.getMonth() + 1).padStart(2, '0');
+  const d = String(n.getDate()).padStart(2, '0');
+  return `${n.getFullYear()}-${m}-${d}`;
+}
+
+function fmtFechaLarga(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  const fecha = new Date(y, m - 1, d);
+  return fecha.toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long' });
+}
+
+let fechaActual = fechasOrdenadas.includes(hoyISO()) ? hoyISO() : fechasOrdenadas[0];
+let tabActual = 'desayuno';
+// Estado de ticks en memoria, llave = `${tiempo}|${categoria}|${item}`
+let checksDelDia = {};
+
+// --- Aplana cada dia en items individuales chequeables ---
+function addCat(bucket, categoria, value) {
+  if (!value) return;
+  const arr = Array.isArray(value) ? value : [value];
+  arr.forEach(item => bucket.push({ categoria, item }));
+}
+
+function flattenDia(d) {
+  const out = { desayuno: [], almuerzo: [], cena: [] };
+  if (!d) return out;
+
+  addCat(out.desayuno, 'Sándwich', d.desayuno.sandwich);
+  addCat(out.desayuno, 'Fruta', d.desayuno.fruta);
+  addCat(out.desayuno, 'Lácteo', d.desayuno.lacteo);
+  addCat(out.desayuno, 'Porción líquida', d.desayuno.porcion_liquida);
+
+  addCat(out.almuerzo, 'Sopa o crema', d.almuerzo.sopa_crema);
+  addCat(out.almuerzo, 'Salad bar', d.almuerzo.salad_bar);
+  addCat(out.almuerzo, 'Plato de fondo', d.almuerzo.plato_fondo);
+  addCat(out.almuerzo, 'Hipocalórico', d.almuerzo.hipocalorico);
+  addCat(out.almuerzo, 'Energético', d.almuerzo.energetico);
+  addCat(out.almuerzo, 'Postres', d.almuerzo.postres);
+  addCat(out.almuerzo, 'Bebestible celebración', d.almuerzo.bebestible);
+
+  addCat(out.cena, 'Sopa o crema', d.cena.sopa_crema);
+  addCat(out.cena, 'Salad bar', d.cena.salad_bar);
+  addCat(out.cena, 'Plato de fondo', d.cena.plato_fondo);
+  addCat(out.cena, 'Postres', d.cena.postres);
+  addCat(out.cena, 'Bebestible celebración', d.cena.bebestible);
+
+  return out;
+}
+
+function claveItem(tiempo, categoria, item) {
+  return `${tiempo}|${categoria}|${item}`;
+}
+
+// --- Sincronizacion con Google Sheets (via Apps Script Web App) ---
+function apiDisponible() {
+  return API_URL && !API_URL.startsWith('__');
+}
+
+async function cargarChecksDelDia(fecha) {
+  checksDelDia = {};
+  if (!apiDisponible()) {
+    document.getElementById('sync-status').textContent = 'Sin conexion a la planilla (modo solo local).';
+    return;
+  }
+  document.getElementById('sync-status').textContent = 'Cargando ticks guardados...';
+  try {
+    const resp = await fetch(`${API_URL}?fecha=${fecha}`);
+    const filas = await resp.json();
+    filas.forEach(f => {
+      checksDelDia[claveItem(f.tiempo, f.categoria, f.item)] = Boolean(f.checked);
+    });
+    document.getElementById('sync-status').textContent = 'Sincronizado con la planilla.';
+  } catch (err) {
+    document.getElementById('sync-status').textContent = 'No se pudo conectar a la planilla, mostrando vacio.';
+  }
+}
+
+async function guardarCheck(fecha, tiempo, categoria, item, checked) {
+  if (!apiDisponible()) return;
+  try {
+    await fetch(API_URL, {
+      method: 'POST',
+      // text/plain evita el preflight CORS que Apps Script no maneja bien
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ fecha, tiempo, categoria, item, checked }),
+    });
+  } catch (err) {
+    document.getElementById('sync-status').textContent = 'No se pudo guardar (revisa conexion).';
+  }
+}
+
+// --- Render ---
+function calcularPorcentaje(items, tiempo) {
+  if (items.length === 0) return { pct: 0, checked: 0, total: 0 };
+  let checked = 0;
+  items.forEach(it => {
+    if (checksDelDia[claveItem(tiempo, it.categoria, it.item)]) checked++;
+  });
+  return { pct: Math.round((checked / items.length) * 100), checked, total: items.length };
+}
+
+function claseBarra(pct) {
+  if (pct >= 80) return '';
+  if (pct >= 50) return 'media';
+  return 'baja';
+}
+
+function renderPanel(tiempo, items, etiqueta) {
+  const panel = document.getElementById(`panel-${tiempo}`);
+  if (items.length === 0) {
+    panel.innerHTML = '<p class="sin-datos">Sin items para este servicio.</p>';
+    return;
+  }
+  const { pct, checked, total } = calcularPorcentaje(items, tiempo);
+
+  const barra = `
+    <div class="progreso-wrap">
+      <div class="progreso-label">
+        <span>Cumplimiento ${etiqueta}</span>
+        <span>${pct}% (${checked}/${total})</span>
+      </div>
+      <div class="progreso-barra-bg">
+        <div class="progreso-barra-fill ${claseBarra(pct)}" style="width:${pct}%"></div>
+      </div>
+    </div>`;
+
+  const tarjetas = items.map((it, idx) => {
+    const key = claveItem(tiempo, it.categoria, it.item);
+    const marcado = Boolean(checksDelDia[key]);
+    const inputId = `chk-${tiempo}-${idx}`;
+    return `
+      <div class="item-card ${marcado ? 'checked' : ''}" data-key="${key}">
+        <label for="${inputId}">
+          <span class="categoria">${it.categoria}</span>
+          <span class="texto">${it.item}</span>
+        </label>
+        <input type="checkbox" id="${inputId}" data-tiempo="${tiempo}" data-categoria="${it.categoria}" data-item="${it.item.replace(/"/g, '&quot;')}" ${marcado ? 'checked' : ''}>
+      </div>`;
+  }).join('');
+
+  panel.innerHTML = barra + tarjetas;
+
+  panel.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+    cb.addEventListener('change', async (ev) => {
+      const { tiempo, categoria, item } = ev.target.dataset;
+      const checked = ev.target.checked;
+      checksDelDia[claveItem(tiempo, categoria, item)] = checked;
+      ev.target.closest('.item-card').classList.toggle('checked', checked);
+      renderPanel(tiempo, items, etiqueta); // refresca la barra de %
+      // vuelve a poner el foco despues de re-renderizar
+      document.getElementById(`chk-${tiempo}-${items.findIndex(it => it.item === item && it.categoria === categoria)}`)?.focus();
+      await guardarCheck(fechaActual, tiempo, categoria, item, checked);
+    });
+  });
+}
+
+async function render() {
+  const d = diasPorFecha[fechaActual];
+  document.getElementById('fecha-larga').textContent = fmtFechaLarga(fechaActual);
+  document.getElementById('btn-prev').disabled = fechaActual === fechasOrdenadas[0];
+  document.getElementById('btn-next').disabled = fechaActual === fechasOrdenadas[fechasOrdenadas.length - 1];
+
+  const sinDatos = document.getElementById('sin-datos');
+  if (!d) {
+    sinDatos.style.display = 'block';
+    ['desayuno', 'almuerzo', 'cena'].forEach(t => document.getElementById(`panel-${t}`).innerHTML = '');
+    return;
+  }
+  sinDatos.style.display = 'none';
+
+  await cargarChecksDelDia(fechaActual);
+  const flat = flattenDia(d);
+  renderPanel('desayuno', flat.desayuno, 'Desayuno/Once');
+  renderPanel('almuerzo', flat.almuerzo, 'Almuerzo');
+  renderPanel('cena', flat.cena, 'Cena');
+}
+
+function cambiarDia(offset) {
+  const idx = fechasOrdenadas.indexOf(fechaActual);
+  const nuevoIdx = idx + offset;
+  if (nuevoIdx >= 0 && nuevoIdx < fechasOrdenadas.length) {
+    fechaActual = fechasOrdenadas[nuevoIdx];
+    render();
+  }
+}
+
+document.getElementById('btn-prev').addEventListener('click', () => cambiarDia(-1));
+document.getElementById('btn-next').addEventListener('click', () => cambiarDia(1));
+document.getElementById('btn-refrescar').addEventListener('click', () => render());
+
+const tabs = ['desayuno', 'almuerzo', 'cena'];
+tabs.forEach(t => {
+  document.getElementById(`tabbtn-${t}`).addEventListener('click', () => {
+    tabActual = t;
+    tabs.forEach(other => {
+      const selected = other === t;
+      document.getElementById(`tabbtn-${other}`).setAttribute('aria-selected', selected);
+      document.getElementById(`panel-${other}`).classList.toggle('active', selected);
+    });
+  });
+});
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,2115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checklist de Cumplimiento - Minuta Casino C&amp;CH CENTRAL</title>
+<meta name="theme-color" content="#0071ce">
+<style>
+  /* Mismo enfoque que minuta.html: CSS propio, 0 dependencias de CDN
+     externo para que la pagina se vea bien en cualquier red. */
+  *, *::before, *::after { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 0; background: #f8fafc; }
+  .bg-brand { background-color: #0071ce; }
+  .text-white { color: #fff; }
+  header { padding: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); position: sticky; top: 0; z-index: 10; }
+  header h1 { margin: 0; font-size: 1.1rem; text-align: center; }
+  header p { margin: .25rem 0 0; text-align: center; font-size: .8rem; opacity: .9; }
+  main { max-width: 36rem; margin: 0 auto; padding: 1rem; padding-bottom: 3rem; }
+
+  .day-nav { display: flex; align-items: center; justify-content: space-between; background: #fff; border-radius: .75rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); padding: .75rem; margin-bottom: 1rem; gap: .5rem; }
+  .day-nav button.nav-arrow { padding: .5rem .75rem; border-radius: .5rem; background: #e2e8f0; border: none; font-weight: 700; cursor: pointer; }
+  .day-nav .fecha { font-weight: 600; color: #1e293b; text-align: center; flex: 1; }
+
+  .sync-bar { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: 1rem; font-size: .8rem; color: #64748b; }
+  .sync-bar button { padding: .4rem .75rem; border-radius: .5rem; border: 1px solid #94a3b8; background: #fff; cursor: pointer; font-size: .75rem; }
+
+  .tabs { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: .5rem; margin-bottom: 1rem; }
+  .tab-btn { border: none; border-radius: .5rem; padding: .5rem; font-weight: 600; font-size: .75rem; cursor: pointer; background: #e5e7eb; color: #1f2937; }
+  .tab-btn[aria-selected="true"] { background-color: #0071ce; color: #fff; }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .progreso-wrap { background: #fff; border-radius: .75rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); padding: 1rem; margin-bottom: 1rem; }
+  .progreso-label { display: flex; justify-content: space-between; font-weight: 600; color: #1e293b; margin-bottom: .5rem; font-size: .9rem; }
+  .progreso-barra-bg { background: #e2e8f0; border-radius: 9999px; height: .75rem; overflow: hidden; }
+  .progreso-barra-fill { height: 100%; background: #16a34a; transition: width .2s ease; }
+  .progreso-barra-fill.baja { background: #dc2626; }
+  .progreso-barra-fill.media { background: #d97706; }
+
+  .item-card { background: #fff; border-radius: .75rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); padding: .75rem 1rem; margin-bottom: .6rem; display: flex; align-items: center; gap: .75rem; }
+  .item-card label { flex: 1; cursor: pointer; }
+  .item-card .categoria { display: block; font-size: .7rem; text-transform: uppercase; letter-spacing: .03em; color: #94a3b8; font-weight: 600; }
+  .item-card .texto { display: block; color: #1e293b; }
+  .item-card input[type="checkbox"] { width: 1.5rem; height: 1.5rem; flex-shrink: 0; cursor: pointer; accent-color: #16a34a; }
+  .item-card.checked { background: #f0fdf4; }
+
+  .sin-datos { text-align: center; color: #64748b; margin-top: 2rem; }
+
+  footer { text-align: center; font-size: .7rem; color: #94a3b8; margin-top: 1rem; }
+</style>
+</head>
+<body>
+
+  <header class="bg-brand text-white">
+    <h1>Checklist de Cumplimiento</h1>
+    <p id="header-local"></p>
+  </header>
+
+  <main>
+    <div class="day-nav">
+      <button class="nav-arrow" id="btn-prev" aria-label="Dia anterior">&larr;</button>
+      <div class="fecha" id="fecha-larga" aria-live="polite">&mdash;</div>
+      <button class="nav-arrow" id="btn-next" aria-label="Dia siguiente">&rarr;</button>
+    </div>
+
+    <div class="sync-bar">
+      <span id="sync-status">Cargando ticks guardados...</span>
+      <button id="btn-refrescar" type="button">Actualizar</button>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Tiempos de comida">
+      <button class="tab-btn" role="tab" id="tabbtn-desayuno" aria-selected="true" aria-controls="panel-desayuno">Desayuno<br>y Once</button>
+      <button class="tab-btn" role="tab" id="tabbtn-almuerzo" aria-selected="false" aria-controls="panel-almuerzo">Almuerzo</button>
+      <button class="tab-btn" role="tab" id="tabbtn-cena" aria-selected="false" aria-controls="panel-cena">Cena</button>
+    </div>
+
+    <section id="panel-desayuno" role="tabpanel" aria-labelledby="tabbtn-desayuno" class="panel active"></section>
+    <section id="panel-almuerzo" role="tabpanel" aria-labelledby="tabbtn-almuerzo" class="panel"></section>
+    <section id="panel-cena" role="tabpanel" aria-labelledby="tabbtn-cena" class="panel"></section>
+
+    <p id="sin-datos" class="sin-datos" style="display:none;">Sin minuta para este dia.</p>
+  </main>
+
+  <footer>
+    <span id="footer-fuente"></span> &middot; Checklist interno, solo para supervisor
+  </footer>
+
+<script id="menu-data" type="application/json">
+{
+  "local": "C&CH CENTRAL",
+  "mes": "Diciembre 2026",
+  "generado": "Minuta Diciembre Zona Centro V, RM y VI",
+  "dias": [
+    {
+      "fecha": "2026-12-01",
+      "dia_semana": "Martes",
+      "especial": null,
+      "desayuno": {
+        "sandwich": [
+          "Sand. Queso Crema",
+          "Sand. Mermelada"
+        ],
+        "fruta": "Fruta",
+        "lacteo": [
+          "Leche",
+          "Yogurt Batido"
+        ],
+        "porcion_liquida": [
+          "Café",
+          "Té",
+          "Leche en Polvo"
+        ]
+      },
+      "almuerzo": {
+        "sopa_crema": "Crema",
+        "salad_bar": [
+          "Lechuga",
+          "Betarraga",
+          "Apio"
+        ],
+        "plato_fondo": [
+          "Goulash y Pure de Papas al Merquen",
+          "Pescado Apanado y Verduras Salteadas"
+        ],
+        "hipocalorico": "Pollo Rebozado y Mix de Ensaladas",
+        "energetico": "Lentejas con Arroz, Salchicha Asada",
+        "postres": [
+          "Queque",
+          "Fruta al Jugo",
+          "Jalea",
+          "Mousse, Decoración Salsa",
+          "Frutas"
+        ],
+        "bebestible": null
+      },
+      "cena": {
+        "sopa_crema": "Crema",
+        "salad_bar": [
+          "Lechuga",
+          "Apio"
+        ],
+        "plato_fondo": [
+          "Goulash y Pure de Papas al Merquen",
+          "Rebozado de Ave y Verduras Salteadas"
+        ],
+        "postres": [
+          "Fruta al Jugo",
+          "Mousse"
+        ],
+        "bebestible": null
+      }
+    },
+    {
+      "fecha": "2026-12-02",
+      "dia_semana": "Miércoles",
+      "especial": null,
+      "desayuno": {
+        "sandwich": [
+          "Sand. Jamón",
+          "Sand. Dulce de Membrillo"
+        ],
+        "fruta": "Fruta",
+        "lacteo": [
+          "Leche",
+          "Yogurt Batido"
+        ],
+        "porcion_liquida": [
+          "Café",
+          "Té",
+          "Leche en Polvo"
+        ]
+      },
+      "almuerzo": {
+        "sopa_crema": "Sopa",
+        "salad_bar": [
+          "Lechuga",
+          "Zanahoria",
+          "Repollo Morado"
+        ],
+        "plato_fondo": [
+          "Strogonoff de Cerdo y Arroz con Arvejitas",
+          "Hamburguesa y Bouquetier de Verduras"
+        ],
+        "hipocalorico": "Quesillo con Sésamo y Mix de Ensaladas",
+        "energetico": "Garbanzos con Mote, Longaniza",
+        "postres": [
+          "Pastel",
+          "Helado",
+          "Jalea, Decoración Crema",
+          "Mousse, Decoración Salsa",
+          "Frutas"
+        ],
+        "bebestible": null
+      },
+      "cena": {
+        "sopa_crema": "Sopa",
+        "salad_bar": [
+          "Lechuga",
+          "Betarraga"
+        ],
+        "plato_fondo": [
+          "Strogonoff de Cerdo y Arroz con Arvejitas",
+          "Hamburguesa y Bouquetier de Verduras"
+        ],
+        "postres": [
+          "Jalea, Roseta de Crema",
+          "Frutas"
+        ],
+        "bebestible": null
+      }
+    },
+    {
+      "fecha": "2026-12-03",
+      "dia_semana": "Jueves",
+      "especial": null,
+      "desayuno": {
+        "sandwich": [
+          "Sand. Pure de Palta",
+          "Sand. Mermelada"
+        ],
+        "fruta": "Fruta",
+        "lacteo": [
+          "Leche",
+          "Yogurt Batido"
+        ],
+        "porcion_liquida": [
+          "Café",
+          "Té",
+          "Leche en Polvo"
+        ]
+      },
+      "almuerzo": {
+        "sopa_crema": "Crema",
+        "salad_bar": [
+          "Lechuga",
+          "Apio",
+          "Repollo"
+        ],
+        "plato_fondo": [
+          "Pechuga de Ave al Ajillo y Charquicán de Verduras",
+          "Capelleti Rellenos y Salsa Cuatro Quesos"
+        ],
+        "hipocalorico": "Hamburguesa Vegana y Mix de Ensaladas",
+        "energetico": "Porotos a la Campesina, Chorizo",
+        "postres": [
+          "Queque",
+          "Fruta al Jugo",
+          "Jalea Bicolor",
+          "Bavaroise, Decoración Salsa",
+          "Frutas"
+        ],
+        "bebestible": null
+      },
+      "cena": {
+        "sopa_crema": "Crema",
+        "salad_bar": [
+          "Lechuga",
+          "Repollo"
+        ],
+        "plato_fondo": [
+          "Pechuga de Ave al Ajillo y Charquicán de Verduras",
+          "Capelleti Rellenos y Salsa Cuatro Quesos"
+        ],
+        "postres": [
+          "Pastel",
+          "Frutas"
+        ],
+        "bebestible": null
+      }
+    },
+    {
+      "fecha": "2026-12-04",
+      "dia_semana": "Viernes",
+      "especial": "Mejorado de Ensaladas",
+      "desayuno": {
+        "sandwich": [
+          "Hot Dog Tomate",
+          "Sand. Jamón"
+        ],
+        "fruta": "Fruta",
+        "lacteo": [
+          "Leche",
+          "Yogurt Batido"
+        ],
+        "porcion_liquida": [
+          "Café",
+          "Té",
+          "Leche en Polvo"
+        ]
+      },
+      "almuerzo": {
+        "sopa_crema": "Sopa",
+        "salad_bar": [
+          "Lechuga con Papas, Tomate con Cebolla, Porotos Verdes y Zanahoria, Betarraga con Sésamo y Apio",
+          "Topping: Choclo Baby, Pepinillo, Palmitos y Pasas",
+          "Dressing: Mayonesa"
+        ],
+        "plato_fondo": [
+          "Pizza y Papas Fritas",
+          "Carne Sabor Casero y Verduras Gratinadas"
+        ],
+        "hipocalorico": "Molde de Atún y Mix de Ensaladas",
+        "energetico": "Lentejas con Espinaca y Pimentón, Salchicha Asada",
+        "postres": [
+          "Pastel",
+          "Helado",
+          "Jalea, Decoración Yogurt",
+          "Mousse, Decoración Salsa",
+          "Frutas"
+        ],
+        "bebestible": "Bebida Vaso"
+      },
+      "cena": {
+        "sopa_crema": "Sopa",
+        "salad_bar": [
+          "Lechuga",
+          "Zanahoria"
+        ],
+        "plato_fondo": [
+          "Pizza y Papas Fritas",
+          "Carne Sabor Casero y Verduras Gratinadas"
+        ],
+        "postres": [
+          "Mousse, Decoración Salsa",
+          "Jalea, Decoración Crema"
+        ],
+        "bebestible": null
+      }
+    },
+    {
+      "fecha": "2026-12-05",
+      "dia_semana": "Sábado",
+      "especial": null,
+      "desayuno": {
+        "sandwich": [
+          "Sand. Salchichón Cerveza",
+          "Sand. Dulce de Membrillo"
+        ],
+        "fruta": "Fruta",
+        "lacteo": [
+          "Leche",
+          "Yogurt Batido"
+        ],
+        "porcion_liquida": [
+          "Café",
+          "Té",
+          "Leche en Polvo"
+        ]
+      },
+      "almuerzo": {
+        "sopa_crema": "Crema",
+        "salad_bar": [
+          "Lechuga",
+          "Repollo Morado",
+          "Betarraga"
+        ],
+        "plato_fondo": [
+          "Salteado de Carne y Arroz Primavera",
+          "Cerdo a la Chilena y Papas Salteadas"
+        ],
+        "hipocalorico": "Pollo Rebozado y Mix de Ensaladas",
+        "energetico": "Porotos a la Chilena, Chorizo",
+        "postres": [
+          "Queque",
+          "Helado",
+          "Jalea Bicolor",
+          "Mousse, Decoración Salsa",
+          "Frutas"
+        ],
+        "bebestible": null
+      },
+      "cena": {
+        "sopa_crema": "Crema",
+        "salad_bar": [
+          "Lechuga",
+          "Apio"
+        ],
+        "plato_fondo": [
+          "Salteado de Carne y Arroz Primavera",
+          "Cerdo a la Chilena y Papas Salteadas"
+        ],
+        "postres": [
+          "Fruta al Jugo",
+          "Mousse, Decoración Salsa"
+        ],
+        "bebestible": null
+      }
+    },
+    {
+      "fecha": "2026-12-06",
+      "dia_semana": "Domingo",
+      "especial": null,
+      "desayuno": {
+        "sandwich": [
+          "Sand. Quesillo",
+          "Sand. Mermelada"
+        ],
+        "fruta": "Fruta",
+        "lacteo": [
+          "Leche",
+          "Yogurt Batido"
+        ],
+        "porcion_liquida": [
+          "Café",
+          "Té",
+          "Leche en Polvo"
+        ]
+      },
+      "almuerzo": {
+        "sopa_crema": "Sopa",
+        "salad_bar": [
+          "Acelga",
+          "Zanahoria",
+          "Repollo"
+        ],
+        "plato_fondo": [
+          "Espagueti al Orégano y Salsa Boloñesa",
+          "Pechuga de Ave al Ajillo y Ratatouille"
+        ],
+        "hipocalorico": "Quesillo con Sésamo y Mix de Ensaladas",
+        "energetico": "Lentejas con Mote, Salchicha de Cerdo",
+        "postres": [
+          "Pastel",
+          "Fruta al Jugo",
+          "Jalea, Decoración Yogurt",
+          "Mousse, Decoración Salsa",
+          "Frutas"
+        ],
+        "bebestible": null
+      },
+      "cena": {
+        "sopa_crema": "Crema",
+        "salad_bar": [
+          "Acelga",
+          "Zanahoria"
+        ],
+        "plato_fondo": [
+          "Espagueti al Orégano y Salsa Boloñesa",
+          "Pechuga de Ave al Ajillo y Ratatouille"
+        ],
+        "postres": [
+          "Jalea, Decoración Yogurt",
+          "Frutas"
+        ],
+        "bebestible": null
+      }
+    },
+    {
+      "fecha": "2026-12-07",
+      "dia_semana": "Lunes",
+      "especial": null,
+      "desayuno": {
+        "sandwich": [
+          "Sand. Jamón de Pavo",
+          "Sand. Manjar"
+        ],
+        "fruta": "Fruta",
+        "lacteo": [
+          "Leche",
+          "Yogurt Batido"
+        ],
+        "porcion_liquida": [
+          "Café",
+          "Té",
+          "Leche en Polvo"
+        ]
+      },
+      "almuerzo": {
+        "sopa_crema": "Crema",
+        "salad_bar": [
+          "Lechuga",
+          "Apio",
+          "Betarraga"
+        ],
+        "plato_fondo": [
+          "Cuernavaca de Cerdo y Arroz Perla",
+          "Ajiaco"
+        ],
+        "hipocalorico": "Hamburguesa Vegana y Mix de Ensaladas",
+        "energetico": "Porotos a la Francesa, Chorizo",
+        "postres": [
+          "Queque",
+          "Helado",
+          "Jalea Bicolor",
+          "Mousse, Decoración Salsa",
+          "Frutas"
+        ],
+        "bebestible": null
+      },
+      "cena": {
+        "sopa_crema": "Sopa",
+        "salad_bar": [
+          "Lechuga",
+          "Apio"
+        ],
+        "plato_fondo": [
+          "Cuernavaca de Cerdo y Arroz Perla",
+          "Ajiaco"
+        ],
+        "postres": [
+          "Mousse, Decoración Salsa",
+          "Frutas"
+        ],
+        "bebestible": null
+      }
+    },
+    {
+      "fecha": "2026-12-08",
+      "dia_semana": "Martes",
+      "especial": null,
+      "desayuno": {
+        "sandwich": [
+          "Sand. Queso Gauda",
+          "Sand. Dulce de Membrillo"
+        ],
+        "fruta": "Fruta",
+        "lacteo": [
+          "Leche",
+          "Yogurt Batido"
+        ],
+        "porcion_liquida": [
+          "Café",
+          "Té",
+          "Leche en Polvo"
+        ]
+      },
+      "almuerzo": {
+        "sopa_crema": "Sopa",
+        "salad_bar": [
+          "Acelga",
+          "Zanahoria",
+          "Repollo"
+        ],
+        "plato_fondo": [
+          "Salteado de Ave y Espirales al Perejil",
+          "Callitos a la Jardinera y Pure de Papas"
+        ],
+        "hipocalorico": "Molde de Atún y Mix de Ensaladas",
+        "energetico": "Lentejas Guisadas, Longaniza",
+        "postres": [
+          "Pastel",
+          "Fruta al Jugo",
+          "Jalea, Decoración Yogurt",
+          "Mousse, Decoración Salsa",
+          "Frutas"
+        ],
+        "bebestible": null
+      },
+      "cena": {
+        "sopa_crema": "Crema",
+        "salad_bar": [
+          "Acelga",
+          "Betarraga"
+        ],
+        "plato_fondo": [
+          "Salteado de Ave y Espirales al Perejil",
+          "Callitos a la Jardinera y Pure de Papas"
+        ],
+        "postres": [
+          "Fruta al Jugo",
+          "Queque"
+        ],
+        "bebestible": null
+      }
+    },
+    {
+      "fecha": "2026-12-09",
+      "dia_semana": "Miércoles",
+      "especial": "Día Oriental",
+      "desayuno": {
+        "sandwich": [
+          "Sand. Jamón",
+          "Sand. Mermelada"
+        ],
+        "fruta": "Fruta",
+        "lacteo": [
+          "Leche",
+          "Yogurt Batido"
+        ],
+        "porcion_liquida": [
+          "Café",
+          "Té",
+          "Leche en Polvo"
+        ]
+      },
+      "almuerzo": {
+        "sopa_crema": "Crema",
+        "salad_bar": [
+          "Lechuga",
+          "Apio",
+          "Repollo Morado"
+        ],
+        "plato_fondo": [
+          "Carne Mongoliana, Arroz Chaufan",
+          "Cerdo con Salsa Teriyaki y Verduras Salteadas"
+        ],
+        "hipocalorico": "Pollo Rebozado y Mix de Ensaladas",
+        "energetico": "Porotos a la Campesina, Chorizo",
+        "postres": [
+          "Pastel",
+          "Helado",
+          "Jalea, Decoración Crema",
+          "Mousse, Decoración Salsa",
+          "Frutas"
+        ],
+        "bebestible": null
+      },
+      "cena": {
+        "sopa_crema": "Sopa",
+        "salad_bar": [
+          "Lechuga",
+          "Apio"
+        ],
+        "plato_fondo": [
+          "Carne Mongoliana, Arroz Chaufan",
+          "Cerdo con Salsa Teriyaki y Verduras Salteadas"
+        ],
+        "postres": [
+          "Jalea, Roseta de Crema",
+          "Frutas"
+        ],
+        "bebestible": null
+      }
+    },
+    {
+      "fecha": "2026-12-10",
+      "dia_semana": "Jueves",
+      "especial": null,
+      "desayuno": {
+        "sandwich": [
+          "Sand. Pate",
+          "Sand. Manjar"
+        ],
+        "fruta": "Fruta",
+        "lacteo": [
+          "Leche",
+          "Yogurt Batido"
+        ],
+        "porcion_liquida": [
+          "Café",
+          "Té",
+          "Leche en Polvo"
+        ]
+      },
+      "almuerzo": {
+        "sopa_crema": "Sopa",
+        "salad_bar": [
+          "Lechuga",
+          "Betarraga",
+          "Repollo"
+        ],
+        "plato_fondo": [
+          "Ave Piamontesa y Espagueti al Perejil",
+          "Prieta Leonesa y Pure de Papas al Merquen"
+        ],
+        "hipocalorico": "Quesillo con Sésamo y Mix de Ensaladas",
+        "energetico": "Lentejas con Arroz, Salchicha Asada",
+        "postres": [
+          "Queque",
+          "Fruta al Jugo",
+          "Jalea Bicolor",
+          "Mousse, Decoración Salsa",
+          "Frutas"
+        ],
+        "bebestible": null
+      },
+      "cena": {
+        "sopa_crema": "Crema",
+        "salad_bar": [
+          "Lechuga",
+          "Betarraga"
+        ],
+        "plato_fondo": [
+          "Ave Piamontesa y Espagueti al Perejil",
+          "Hamburguesa y Pure de Papas al Merquen"
+        ],
+        "postres": [
+          "Bavaroise, Decoración Salsa",
+          "Frutas"
+        ],
+        "bebestible": null
+      }
+    },
+    {
+      "fecha": "2026-12-11",
+      "dia_semana": "Viernes",
+      "especial": null,
+      "desayuno": {
+        "sandwich": [
+          "Hot Dog Italiano",
+          "Sand. Pure de Palta"
+        ],
+        "fruta": "Fruta",
+        "lacteo": [
+          "Leche",
+          "Yogurt Batido"
+        ],
+        "porcion_liquida": [
+          "Café",
+          "Té",
+          "Leche en Polvo"
+        ]
+      },
+      "almuerzo": {
+        "sopa_crema": "Crema",
+        "salad_bar": [
+          "Lechuga",
+          "Repollo Morado",
+          "Apio"
+        ],
+        "plato_fondo": [
+          "Albóndigas con Salsa Española y Arroz Criollo",
+          "Caldillo de Mariscos"
+        ],
+        "hipocalorico": "Hamburguesa Vegana y Mix de Ensaladas",
+        "energetico": "Garbanzos a la Campesina, Longaniza",
+        "postres": [
+          "Pastel",
+          "Fruta al Jugo",
+          "Jalea, Decoración Yogurt",
+          "Mousse, Decoración Salsa",
+          "Frutas"
+        ],
+        "bebestible": null
+      },
+      "cena": {
+        "sopa_crema": "Sopa",
+        "salad_bar": [
+          "Lechuga",
+          "Apio"
+        ],
+        "plato_fondo": [
+          "Albóndigas con Salsa Española y Arroz Criollo",
+          "Rebozado de Ave y Arroz Criollo"
+        ],
+        "postres": [
+          "Fruta al Jugo",
+          "Jalea, Decoración Crema"
+        ],
+        "bebestible": null
+      }
+    },
+    {
+      "fecha": "2026-12-12",
+      "dia_semana": "Sábado",
+      "especial": "Mejorado de Postres",
+      "desayuno": {
+        "sandwich": [
+          "Sand. Salchichón Cerveza",
+          "Sand. Dulce de Membrillo"
+        ],
+        "fruta": "Fruta",
+        "lacteo": [
+          "Leche",
+          "Yogurt Batido"
+        ],
+        "porcion_liquida": [
+          "Café",
+          "Té",
+          "Leche en Polvo"
+        ]
+      },
+      "almuerzo": {
+        "sopa_crema": "Sopa",
+        "salad_bar": [
+          "Lechuga",
+          "Zanahoria",
+          "Repollo"
+        ],
+        "plato_fondo": [
+          "Sánd. Hamburguesa y Papas Fritas",
+          "Pollo Asado al Jugo y Quifaros al Ciboulette"
+        ],
+        "hipocalorico": "Molde de Atún y Mix de Ensaladas",
+        "energetico": "Lentejas a la Parmesana, Salchicha Asada",
+        "postres": [
+          "Pastel, Decoración Salsa",
+          "Helado, Decoración Mostacilla",
+          "Jalea, Decoración Crema",
+          "Mousse, Decoración Salsa",
+          "Frutas"
+        ],
+        "bebestible": "Bebida Vaso"
+      },
+      "cena": {
+        "sopa_crema": "Crema",
+        "salad_bar": [
+          "Lechuga",
+          "Repollo Morado"
+        ],
+        "plato_fondo": [
+          "Sánd. Hamburguesa y Papas Fritas",
+          "Pollo Asado al Jugo y Quifaros al Ciboulette"
+        ],
+        "postres": [
+          "Pastel, Decoración Salsa",
+          "Frutas"
+        ],
+        "bebestible": null
+      }
+    },
+    {
+      "fecha": "2026-12-13",
+      "dia_semana": "Domingo",
+      "especial": null,
+      "desayuno": {
+        "sandwich": [
+          "Sand. Queso Crema",
+          "Sand. Mermelada"
+        ],
+        "fruta": "Fruta",
+        "lacteo": [
+          "Leche",
+          "Yogurt Batido"
+        ],
+        "porcion_liquida": [
+          "Café",
+          "Té",
+          "Leche en Polvo"
+        ]
+      },
+      "almuerzo": {
+        "sopa_crema": "Crema",
+        "salad_bar": [
+          "Acelga",
+          "Repollo Morado",
+          "Apio"
+        ],
+        "plato_fondo": [
+          "Chapsui de Ave y Arroz al Curry",
+          "Tortilla Jamón Arvejitas y Papas Salteadas"
+        ],
+        "hipocalorico": "Pollo Rebozado y Mix de Ensaladas",
+        "energetico": "Porotos con Mote, Chorizo",
+        "postres": [
+          "Queque",
+          "Helado",
+          "Jalea Bicolor",
+          "Bavaroise, Decoración Salsa",
+          "Frutas"
+        ],
+        "bebestible": null
+      },
+      "cena": {
+        "sopa_crema": "Sopa",
+        "salad_bar": [
+          "Acelga",
+          "Zanahoria"
+        ],
+        "plato_fondo": [
+          "Chapsui de Ave y Arroz al Curry",
+          "Tortilla Jamón Arvejitas y Papas Salteadas"
+        ],
+        "postres": [
+          "Mousse, Decoración Salsa",
+          "Jalea, Decoración Yogurt"
+        ],
+        "bebestible": null
+      }
+    },
+    {
+      "fecha": "2026-12-14",
+      "dia_semana": "Lunes",
+      "especial": null,
+      "desayuno": {
+        "sandwich": [
+          "Sand. Jamón",
+          "Sand. Mermelada"
+        ],
+        "fruta": "Fruta",
+        "lacteo": [
+          "Leche",
+          "Yogurt Batido"
+        ],
+        "porcion_liquida": [
+          "Café",
+          "Té",
+          "Leche en Polvo"
+        ]
+      },
+      "almuerzo": {
+        "sopa_crema": "Sopa",
+        "salad_bar": [
+          "Lechuga",
+          "Apio",
+          "Zanahoria"
+        ],
+        "plato_fondo": [
+          "Ragout de Cerdo y Espirales a la Margarina",
+          "Pechuga de Ave con Salsa Finas Hierbas y Pastelera de Choclo"
+        ],
+        "hipocalorico": "Quesillo con Sésamo y Mix de Ensaladas",
+        "energetico": "Lentejas con Espinaca Pimentón, Longaniza",
+        "postres": [
+          "Pastel",
+          "Helado",
+          "Jalea, Yogurt",
+          "Mousse, Decoración Salsa",
+          "Frutas"
+        ],
+        "bebestible": null
+      },
+      "cena": {
+        "sopa_crema": "Crema",
+        "salad_bar": [
+          "Lechuga",
+          "Apio"
+        ],
+        "plato_fondo": [
+          "Ragout de Cerdo y Espirales a la Margarina",
+          "Pechuga de Ave con Salsa Finas Hierbas y Pastelera de Choclo"
+        ],
+        "postres": [
+          "Jalea, Roseta de Crema",
+          "Frutas"
+        ],
+        "bebestible": null
+      }
+    },
+    {
+      "fecha": "2026-12-15",
+      "dia_semana": "Martes",
+      "especial": null,
+      "desayuno": {
+        "sandwich": [
+          "Sand. Quesillo",
+          "Sand. Dulce de Membrillo"
+        ],
+        "fruta": "Fruta",
+        "lacteo": [
+          "Leche",
+          "Yogurt Batido"
+        ],
+        "porcion_liquida": [
+          "Café",
+          "Té",
+          "Leche en Polvo"
+        ]
+      },
+      "almuerzo": {
+        "sopa_crema": "Crema",
+        "salad_bar": [
+          "Acelga",
+          "Betarraga",
+          "Repollo Morado"
+        ],
+        "plato_fondo": [
+          "Hamburguesa con Salsa Mostaza y Arroz Aceituna",
+          "Pescado Apanado y Ratatouille"
+        ],
+        "hipocalorico": "Hamburguesa Vegana y Mix de Ensaladas",
+        "energetico": "Porotos Guisados, Chorizo",
+        "postres": [
+          "Queque",
+          "Fruta al Jugo",
+          "Jalea Bicolor",
+          "Mousse, Decoración Salsa",
+          "Frutas"
+        ],
+        "bebestible": null
+      },
+      "cena": {
+        "sopa_crema": "Sopa",
+        "salad_bar": [
+          "Acelga",
+          "Repollo Morado"
+        ],
+        "plato_fondo": [
+          "Hamburguesa con Salsa Mostaza y Arroz Aceituna",
+          "Rebozado de Ave y Ratatouille"
+        ],
+        "postres": [
+          "Fruta al Jugo",
+          "Bavaroise, Decoración Salsa"
+        ],
+        "bebestible": null
+      }
+    },
+    {
+      "fecha": "2026-12-16",
+      "dia_semana": "Miércoles",
+      "especial": null,
+      "desayuno": {
+        "sandwich": [
+          "Sand. Pate",
+          "Sand. Manjar"
+        ],
+        "fruta": "Fruta",
+        "lacteo": [
+          "Leche",
+          "Yogurt Batido"
+        ],
+        "porcion_liquida": [
+          "Café",
+          "Té",
+          "Leche en Polvo"
+        ]
+      },
+      "almuerzo": {
+        "sopa_crema": "Sopa",
+        "salad_bar": [
+          "Lechuga",
+          "Repollo",
+          "Zanahoria"
+        ],
+        "plato_fondo": [
+          "Cazuela de Ave",
+          "Cerdo con Salsa Vino Tinto y Verduras Salteadas"
+        ],
+        "hipocalorico": "Molde de Atún y Mix de Ensaladas",
+        "energetico": "Lentejas con Mote, Salchicha Asada",
+        "postres": [
+          "Pastel",
+          "Helado",
+          "Jalea, Decoración Crema",
+          "Bavaroise, Decoración Salsa",
+          "Frutas"
+        ],
+        "bebestible": null
+      },
+      "cena": {
+        "sopa_crema": "Crema",
+        "salad_bar": [
+          "Lechuga",
+          "Zanahoria"
+        ],
+        "plato_fondo": [
+          "Cazuela de Ave",
+          "Cerdo con Salsa Vino Tinto y Verduras Salteadas"
+        ],
+        "postres": [
+          "Queque",
+          "Jalea, Rosera de Crema"
+        ],
+        "bebestible": null
+      }
+    },
+    {
+      "fecha": "2026-12-17",
+      "dia_semana": "Jueves",
+      "especial": null,
+      "desayuno": {
+        "sandwich": [
+          "Sand. Queso Crema",
+          "Sand. Dulce de Membrillo"
+        ],
+        "fruta": "Fruta",
+        "lacteo": [
+          "Leche",
+          "Yogurt Batido"
+        ],
+        "porcion_liquida": [
+          "Café",
+          "Té",
+          "Leche en Polvo"
+        ]
+      },
+      "almuerzo": {
+        "sopa_crema": "Crema",
+        "salad_bar": [
+          "Lechuga",
+          "Apio",
+          "Repollo Morado"
+        ],
+        "plato_fondo": [
+          "Goulash de Ave y Púre de Papas",
+          "Tortilla de Zanahoria y Arroz con Choclo"
+        ],
+        "hipocalorico": "Pollo Rebozado y Mix de Ensaladas",
+        "energetico": "Garbanzos con Espinaca Pimentón, Longaniza",
+        "postres": [
+          "Pastel",
+          "Helado",
+          "Jalea Bicolor",
+          "Mousse, Decoración Salsa",
+          "Frutas"
+        ],
+        "bebestible": null
+      },
+      "cena": {
+        "sopa_crema": "Sopa",
+        "salad_bar": [
+          "Lechuga",
+          "Repollo"
+        ],
+        "plato_fondo": [
+          "Goulash de Ave y Púre de Papas",
+          "Tortilla de Zanahoria y Arroz con Choclo"
+        ],
+        "postres": [
+          "Mousse, Decoración Salsa",
+          "Frutas"
+        ],
+        "bebestible": null
+      }
+    },
+    {
+      "fecha": "2026-12-18",
+      "dia_semana": "Viernes",
+      "especial": null,
+      "desayuno": {
+        "sandwich": [
+          "Hot Dog Tomate",
+          "Sand. Aliado"
+        ],
+        "fruta": "Fruta",
+        "lacteo": [
+          "Leche",
+          "Yogurt Batido"
+        ],
+        "porcion_liquida": [
+          "Café",
+          "Té",
+          "Leche en Polvo"
+        ]
+      },
+      "almuerzo": {
+        "sopa_crema": "Sopa",
+        "salad_bar": [
+          "Lechuga",
+          "Betarraga",
+          "Repollo"
+        ],
+        "plato_fondo": [
+          "Cerdo a la Chilena y Verduras Gratinadas",
+          "Ragout de Vacuno y Fussili"
+        ],
+        "hipocalorico": "Quesillo con Sésamo y Mix de Ensaladas",
+        "energetico": "Lentejas Guisadas, Salchicha Asada",
+        "postres": [
+          "Queque",
+          "Fruta al Jugo",
+          "Jalea, Decoración Crema",
+          "Mousse, Decoración Salsa",
+          "Frutas"
+        ],
+        "bebestible": null
+      },
+      "cena": {
+        "sopa_crema": "Crema",
+        "salad_bar": [
+          "Lechuga",
+          "Betarraga"
+        ],
+        "plato_fondo": [
+          "Cerdo a la Chilena y Verduras Gratinadas",
+          "Ragout de Vacuno y Fussili"
+        ],
+        "postres": [
+          "Jalea, Decoración Yogurt",
+          "Frutas"
+        ],
+        "bebestible": null
+      }
+    },
+    {
+      "fecha": "2026-12-19",
+      "dia_semana": "Sábado",
+      "especial": "Navidad",
+      "desayuno": {
+        "sandwich": [
+          "Sand. Puré de Palta",
+          "Sand. Manjar"
+        ],
+        "fruta": "Fruta",
+        "lacteo": [
+          "Leche",
+          "Yogurt Batido"
+        ],
+        "porcion_liquida": [
+          "Café",
+          "Té",
+          "Leche en Polvo"
+        ]
+      },
+      "almuerzo": {
+        "sopa_crema": "Entrada Quiche",
+        "salad_bar": [
+          "Mix Cuatro Estaciones",
+          "Apio con Choclo",
+          "Zanahoria con Pasas"
+        ],
+        "plato_fondo": [
+          "Care con Salsa Jugo y Papas Duquesas",
+          "Pechuga de Pavo con Salsa Ciruela y Arroz Amapola Tomate"
+        ],
+        "hipocalorico": "Hamburguesa Vegana y Mix de Ensaladas",
+        "energetico": null,
+        "postres": [
+          "Trozo Torta, Decoración Salsa",
+          "Fruta al Jugo con Roseta de Crema",
+          "Jalea, Decoración Yogurt",
+          "Helado Cassata"
+        ],
+        "bebestible": "Bebida Lata"
+      },
+      "cena": {
+        "sopa_crema": "Entrada Quiche",
+        "salad_bar": [
+          "Mix Cuatro Estaciones",
+          "Apio con Choclo"
+        ],
+        "plato_fondo": [
+          "Care con Salsa Jugo y Papas Duquesas",
+          "Pechuga de Pavo con Salsa Ciruela y Arroz Amapola Tomate"
+        ],
+        "postres": [
+          "Trozo Torta, Decoración Salsa",
+          "Fruta al Jugo, Decoración Crema"
+        ],
+        "bebestible": "Bebida Lata"
+      }
+    },
+    {
+      "fecha": "2026-12-20",
+      "dia_semana": "Domingo",
+      "especial": null,
+      "desayuno": {
+        "sandwich": [
+          "Sand. Salchichón Cerveza",
+          "Sand. Mermelada"
+        ],
+        "fruta": "Fruta",
+        "lacteo": [
+          "Leche",
+          "Yogurt Batido"
+        ],
+        "porcion_liquida": [
+          "Café",
+          "Té",
+          "Leche en Polvo"
+        ]
+      },
+      "almuerzo": {
+        "sopa_crema": "Sopa",
+        "salad_bar": [
+          "Acelga",
+          "Betarraga",
+          "Repollo Morado"
+        ],
+        "plato_fondo": [
+          "Salteado de Ave y Espagueti al Perejil",
+          "Prieta Leonesa y Pure de Papas Mixto"
+        ],
+        "hipocalorico": "Molde de Atún y Mix de Ensaladas",
+        "energetico": "Lentejas a la Campesina, Longaniza",
+        "postres": [
+          "Queque",
+          "Fruta al Jugo",
+          "Jalea Bicolor",
+          "Mousse, Decoración Salsa",
+          "Frutas"
+        ],
+        "bebestible": null
+      },
+      "cena": {
+        "sopa_crema": "Crema",
+        "salad_bar": [
+          "Acelga",
+          "Repollo Morado"
+        ],
+        "plato_fondo": [
+          "Salteado de Ave y Espagueti al Perejil",
+          "Hamburguesa y Pure de Papas Mixto"
+        ],
+        "postres": [
+          "Bavaroise, Decoración Salsa",
+          "Frutas"
+        ],
+        "bebestible": null
+      }
+    },
+    {
+      "fecha": "2026-12-21",
+      "dia_semana": "Lunes",
+      "especial": null,
+      "desayuno": {
+        "sandwich": [
+          "Sand. Quesillo",
+          "Sand. Manjar"
+        ],
+        "fruta": "Fruta",
+        "lacteo": [
+          "Leche",
+          "Yogurt Batido"
+        ],
+        "porcion_liquida": [
+          "Café",
+          "Té",
+          "Leche en Polvo"
+        ]
+      },
+      "almuerzo": {
+        "sopa_crema": "Crema",
+        "salad_bar": [
+          "Lechuga",
+          "Repollo",
+          "Apio"
+        ],
+        "plato_fondo": [
+          "Pollo Asado y Arroz con Arvejitas",
+          "Cerdo con Salsa Naranja y Verduras Salteadas"
+        ],
+        "hipocalorico": "Pollo Rebozado y Mix de Ensaladas",
+        "energetico": "Porotos a la Francesa, Chorizo",
+        "postres": [
+          "Pastel",
+          "Helado",
+          "Jalea, Decoración Crema",
+          "Mousse, Decoración Salsa",
+          "Frutas"
+        ],
+        "bebestible": null
+      },
+      "cena": {
+        "sopa_crema": "Sopa",
+        "salad_bar": [
+          "Lechuga",
+          "Apio"
+        ],
+        "plato_fondo": [
+          "Pollo Asado y Arroz con Arvejitas",
+          "Cerdo con Salsa Naranja y Verduras Salteadas"
+        ],
+        "postres": [
+          "Jalea, Decoración Yogurt",
+          "Frutas"
+        ],
+        "bebestible": null
+      }
+    },
+    {
+      "fecha": "2026-12-22",
+      "dia_semana": "Martes",
+      "especial": null,
+      "desayuno": {
+        "sandwich": [
+          "Sand. Jamón",
+          "Sand. Mermelada"
+        ],
+        "fruta": "Fruta",
+        "lacteo": [
+          "Leche",
+          "Yogurt Batido"
+        ],
+        "porcion_liquida": [
+          "Café",
+          "Té",
+          "Leche en Polvo"
+        ]
+      },
+      "almuerzo": {
+        "sopa_crema": "Sopa",
+        "salad_bar": [
+          "Acelga",
+          "Zanahoria",
+          "Repollo Morado"
+        ],
+        "plato_fondo": [
+          "Fussili y Salsa Boloñesa",
+          "Budín de Verduras y Papas Salteadas"
+        ],
+        "hipocalorico": "Quesillo con Sésamo y Mix de Ensaladas",
+        "energetico": "Lentejas con Arroz, Salchicha Asada",
+        "postres": [
+          "Queque",
+          "Fruta al Jugo",
+          "Jalea Bicolor",
+          "Mousse, Decoración Salsa",
+          "Frutas"
+        ],
+        "bebestible": null
+      },
+      "cena": {
+        "sopa_crema": "Crema",
+        "salad_bar": [
+          "Acelga",
+          "Repollo Morado"
+        ],
+        "plato_fondo": [
+          "Fussili y Salsa Boloñesa",
+          "Budín de Verduras y Papas Salteadas"
+        ],
+        "postres": [
+          "Queque",
+          "Mousse, Decoración Salsa"
+        ],
+        "bebestible": null
+      }
+    },
+    {
+      "fecha": "2026-12-23",
+      "dia_semana": "Miércoles",
+      "especial": null,
+      "desayuno": {
+        "sandwich": [
+          "Sand. Paté",
+          "Sand. Dulce de Membrillo"
+        ],
+        "fruta": "Fruta",
+        "lacteo": [
+          "Leche",
+          "Yogurt Batido"
+        ],
+        "porcion_liquida": [
+          "Café",
+          "Té",
+          "Leche en Polvo"
+        ]
+      },
+      "almuerzo": {
+        "sopa_crema": "Crema",
+        "salad_bar": [
+          "Lechuga",
+          "Apio",
+          "Betarraga"
+        ],
+        "plato_fondo": [
+          "Carne Berliu y Arroz Graneado",
+          "Panita al Ajillo y Pure de Papas Leonesa"
+        ],
+        "hipocalorico": "Hamburguesa Vegana y Mix de Ensaladas",
+        "energetico": "Garbanzos con Mote, Longaniza",
+        "postres": [
+          "Pastel",
+          "Helado",
+          "Jalea, Decoración Crema",
+          "Mousse, Decoración Salsa",
+          "Frutas"
+        ],
+        "bebestible": null
+      },
+      "cena": {
+        "sopa_crema": "Sopa",
+        "salad_bar": [
+          "Lechuga",
+          "Zanahoria"
+        ],
+        "plato_fondo": [
+          "Carne Berliu y Arroz Graneado",
+          "Panita al Ajillo y Pure de Papas Leonesa"
+        ],
+        "postres": [
+          "Fruta al Jugo",
+          "Jalea, Roseta de Crema"
+        ],
+        "bebestible": null
+      }
+    },
+    {
+      "fecha": "2026-12-24",
+      "dia_semana": "Jueves",
+      "especial": null,
+      "desayuno": {
+        "sandwich": [
+          "Sand. Jamón de Pavo",
+          "Sand. Mermelada"
+        ],
+        "fruta": "Fruta",
+        "lacteo": [
+          "Leche",
+          "Yogurt Batido"
+        ],
+        "porcion_liquida": [
+          "Café",
+          "Té",
+          "Leche en Polvo"
+        ]
+      },
+      "almuerzo": {
+        "sopa_crema": "Sopa",
+        "salad_bar": [
+          "Lechuga",
+          "Repollo Morado",
+          "Apio"
+        ],
+        "plato_fondo": [
+          "Quifaros al Perejil y Salsa Bonteaux",
+          "Ragout de Cerdo y Verduras Asadas"
+        ],
+        "hipocalorico": "Molde de Atún y Mix de Ensaladas",
+        "energetico": "Porotos a la Chilena, Chorizo",
+        "postres": [
+          "Queque",
+          "Fruta al Jugo",
+          "Jalea, Decoración Yogurt",
+          "Mousse, Decoración Salsa",
+          "Frutas"
+        ],
+        "bebestible": null
+      },
+      "cena": {
+        "sopa_crema": "Crema",
+        "salad_bar": [
+          "Lechuga",
+          "Apio"
+        ],
+        "plato_fondo": [
+          "Quifaros al Perejil y Salsa Bonteaux",
+          "Ragout de Cerdo y Verduras Asadas"
+        ],
+        "postres": [
+          "Mousse, Decoración Salsa",
+          "Frutas"
+        ],
+        "bebestible": null
+      }
+    },
+    {
+      "fecha": "2026-12-25",
+      "dia_semana": "Feriado Irrenunciable",
+      "especial": "Feriado Irrenunciable",
+      "desayuno": {
+        "sandwich": [],
+        "fruta": null,
+        "lacteo": [],
+        "porcion_liquida": []
+      },
+      "almuerzo": {
+        "sopa_crema": null,
+        "salad_bar": [],
+        "plato_fondo": [],
+        "hipocalorico": "Pollo Rebozado y Mix de Ensaladas",
+        "energetico": null,
+        "postres": [],
+        "bebestible": null
+      },
+      "cena": {
+        "sopa_crema": null,
+        "salad_bar": [],
+        "plato_fondo": [],
+        "postres": [],
+        "bebestible": null
+      }
+    },
+    {
+      "fecha": "2026-12-26",
+      "dia_semana": "Sábado",
+      "especial": null,
+      "desayuno": {
+        "sandwich": [
+          "Sand. Paté",
+          "Sand. Dulce de Membrillo"
+        ],
+        "fruta": "Fruta",
+        "lacteo": [
+          "Leche",
+          "Yogurt Batido"
+        ],
+        "porcion_liquida": [
+          "Café",
+          "Té",
+          "Leche en Polvo"
+        ]
+      },
+      "almuerzo": {
+        "sopa_crema": "Sopa",
+        "salad_bar": [
+          "Acelga",
+          "Repollo Morado",
+          "Apio"
+        ],
+        "plato_fondo": [
+          "Chorrillana",
+          "Pechuga de Ave con Salsa Finas Hierbas y Verduras a la Albahaca"
+        ],
+        "hipocalorico": "Quesillo con Sésamo y Mix de Ensaladas",
+        "energetico": "Porotos Guisados, Longaniza",
+        "postres": [
+          "Queque",
+          "Helado",
+          "Jalea Bicolor",
+          "Bavaroise, Decoración Salsa",
+          "Frutas"
+        ],
+        "bebestible": null
+      },
+      "cena": {
+        "sopa_crema": "Crema",
+        "salad_bar": [
+          "Acelga",
+          "Betarraga"
+        ],
+        "plato_fondo": [
+          "Chorrillana",
+          "Pechuga de Ave con Salsa Finas Hierbas y Verduras a la Albahaca"
+        ],
+        "postres": [
+          "Jalea, Decoración Yogurt",
+          "Pastel"
+        ],
+        "bebestible": null
+      }
+    },
+    {
+      "fecha": "2026-12-27",
+      "dia_semana": "Domingo",
+      "especial": null,
+      "desayuno": {
+        "sandwich": [
+          "Sand. Queso Gauda",
+          "Sand. Mermelada"
+        ],
+        "fruta": "Fruta",
+        "lacteo": [
+          "Leche",
+          "Yogurt Batido"
+        ],
+        "porcion_liquida": [
+          "Café",
+          "Té",
+          "Leche en Polvo"
+        ]
+      },
+      "almuerzo": {
+        "sopa_crema": "Crema",
+        "salad_bar": [
+          "Lechuga",
+          "Repollo Morado",
+          "Apio"
+        ],
+        "plato_fondo": [
+          "Strogonoff y Arroz Zanahoria",
+          "Espagueti a la Margarina y Salsa Alfredo"
+        ],
+        "hipocalorico": "Hamburguesa Vegana y Mix de Ensaladas",
+        "energetico": "Arvejitas Guisadas, Salchicha Asada",
+        "postres": [
+          "Pastel",
+          "Fruta al Jugo",
+          "Jalea Bicolor",
+          "Mousse, Decoración Salsa",
+          "Frutas"
+        ],
+        "bebestible": null
+      },
+      "cena": {
+        "sopa_crema": "Sopa",
+        "salad_bar": [
+          "Lechuga",
+          "Repollo Morado"
+        ],
+        "plato_fondo": [
+          "Strogonoff y Arroz Zanahoria",
+          "Espagueti a la Margarina y Salsa Alfredo"
+        ],
+        "postres": [
+          "Fruta al Jugo",
+          "Bavaroise, Decoración Salsa"
+        ],
+        "bebestible": null
+      }
+    },
+    {
+      "fecha": "2026-12-28",
+      "dia_semana": "Lunes",
+      "especial": null,
+      "desayuno": {
+        "sandwich": [
+          "Sand. Jamón",
+          "Sand. Manjar"
+        ],
+        "fruta": "Fruta",
+        "lacteo": [
+          "Leche",
+          "Yogurt Batido"
+        ],
+        "porcion_liquida": [
+          "Café",
+          "Té",
+          "Leche en Polvo"
+        ]
+      },
+      "almuerzo": {
+        "sopa_crema": "Sopa",
+        "salad_bar": [
+          "Acelga",
+          "Betarraga",
+          "Repollo"
+        ],
+        "plato_fondo": [
+          "Cazuela de Vacuno",
+          "Chuleta de Cerdo y Pastelera de Choclo"
+        ],
+        "hipocalorico": "Molde de Atún y Mix de Ensaladas",
+        "energetico": "Lentejas con Mote, Chorizo",
+        "postres": [
+          "Pastel",
+          "Helado",
+          "Jalea, Decoración Yogurt",
+          "Mousse, Decoración Salsa",
+          "Frutas"
+        ],
+        "bebestible": null
+      },
+      "cena": {
+        "sopa_crema": "Crema",
+        "salad_bar": [
+          "Acelga",
+          "Zanahoria"
+        ],
+        "plato_fondo": [
+          "Cazuela de Vacuno",
+          "Chuleta de Cerdo y Pastelera de Choclo"
+        ],
+        "postres": [
+          "Queque",
+          "Jalea, Decoración Yogurt"
+        ],
+        "bebestible": null
+      }
+    },
+    {
+      "fecha": "2026-12-29",
+      "dia_semana": "Martes",
+      "especial": null,
+      "desayuno": {
+        "sandwich": [
+          "Sand. Paté",
+          "Sand. Manjar"
+        ],
+        "fruta": "Fruta",
+        "lacteo": [
+          "Leche",
+          "Yogurt Batido"
+        ],
+        "porcion_liquida": [
+          "Café",
+          "Té",
+          "Leche en Polvo"
+        ]
+      },
+      "almuerzo": {
+        "sopa_crema": "Crema",
+        "salad_bar": [
+          "Lechuga",
+          "Zanahoria",
+          "Repollo Morado"
+        ],
+        "plato_fondo": [
+          "Lasaña Boloñesa",
+          "Tacos y Papas Fritas"
+        ],
+        "hipocalorico": "Pollo Rebozado y Mix de Ensaladas",
+        "energetico": "Garbanzos con Arroz, Longaniza.",
+        "postres": [
+          "Queque",
+          "Fruta al Jugo",
+          "Jalea, Roseta de Crema",
+          "Mousse, Decoración Salsa",
+          "Frutas"
+        ],
+        "bebestible": null
+      },
+      "cena": {
+        "sopa_crema": "Sopa",
+        "salad_bar": [
+          "Lechuga",
+          "Zanahoria"
+        ],
+        "plato_fondo": [
+          "Lasaña Boloñesa",
+          "Tacos y Papas Fritas"
+        ],
+        "postres": [
+          "Bavaroise, Decoración Salsa",
+          "Frutas"
+        ],
+        "bebestible": null
+      }
+    },
+    {
+      "fecha": "2026-12-30",
+      "dia_semana": "Miércoles",
+      "especial": "Año Nuevo",
+      "desayuno": {
+        "sandwich": [
+          "Sand. Queso Crema",
+          "Sand. Mermelada"
+        ],
+        "fruta": "Fruta",
+        "lacteo": [
+          "Leche",
+          "Yogurt Batido"
+        ],
+        "porcion_liquida": [
+          "Café",
+          "Té",
+          "Leche en Polvo"
+        ]
+      },
+      "almuerzo": {
+        "sopa_crema": "Entrada Quiche",
+        "salad_bar": [
+          "Lechugas Mixtas",
+          "Apio con Aceitunas",
+          "Betarraga"
+        ],
+        "plato_fondo": [
+          "Carne con Salsa Bourginon y Arroz Primavera",
+          "Cerdo con Salsa Berliu y Bouquetier de Verduras"
+        ],
+        "hipocalorico": "Quesillo con Sésamo y Mix de Ensaladas",
+        "energetico": null,
+        "postres": [
+          "Trozo Torta, Decoración salsa",
+          "Fruta al Jugo con Roseta de Crema",
+          "Jalea, Decoración Yogurt",
+          "Helado Cassata"
+        ],
+        "bebestible": "Bebida Lata"
+      },
+      "cena": {
+        "sopa_crema": "Entrada Quiche",
+        "salad_bar": [
+          "Lechugas Mixtas",
+          "Apio con Aceitunas"
+        ],
+        "plato_fondo": [
+          "Carne con Salsa Bourginon y Arroz Primavera",
+          "Cerdo con Salsa Berliu y Bouquetier de Verduras"
+        ],
+        "postres": [
+          "Trozo Torta, Decoración Salsa",
+          "Fruta al Jugo, Decoración Crema"
+        ],
+        "bebestible": "Bebida Lata"
+      }
+    },
+    {
+      "fecha": "2026-12-31",
+      "dia_semana": "Jueves",
+      "especial": null,
+      "desayuno": {
+        "sandwich": [
+          "Sand. Salchichón Cerveza",
+          "Sand. Manjar"
+        ],
+        "fruta": "Fruta",
+        "lacteo": [
+          "Leche",
+          "Yogurt Batido"
+        ],
+        "porcion_liquida": [
+          "Café",
+          "Té",
+          "Leche en Polvo"
+        ]
+      },
+      "almuerzo": {
+        "sopa_crema": "Crema",
+        "salad_bar": [
+          "Lechuga",
+          "Zanahoria",
+          "Repollo"
+        ],
+        "plato_fondo": [
+          "Pastel de Choclo",
+          "Rebozado de Ave y Espirales al Ciboulette"
+        ],
+        "hipocalorico": "Hamburguesa Vegana y Mix de Ensaladas",
+        "energetico": "Porotos Guisados, Chorizo",
+        "postres": [
+          "Queque",
+          "Helado Cassata",
+          "Jalea Bicolor",
+          "Mousse, Decoración Salsa",
+          "Frutas"
+        ],
+        "bebestible": null
+      },
+      "cena": {
+        "sopa_crema": "Crema",
+        "salad_bar": [
+          "Lechuga",
+          "Zanahoria"
+        ],
+        "plato_fondo": [
+          "Pastel de Choclo",
+          "Rebozado de Ave y Espirales al Ciboulette"
+        ],
+        "postres": [
+          "Jalea, Decoración Yogurt",
+          "Mousse"
+        ],
+        "bebestible": null
+      }
+    }
+  ]
+}
+</script>
+<script>
+// URL del Google Apps Script deployado como Web App (doGet/doPost).
+// Se reemplaza en build_checklist.py cuando el supervisor termina el
+// setup de la Sheet. Mientras tanto queda en modo "solo local" (sin
+// sincronizar entre dispositivos) para poder probar la UI igual.
+const API_URL = "";
+
+const DATA = JSON.parse(document.getElementById('menu-data').textContent);
+const dias = DATA.dias;
+const diasPorFecha = Object.fromEntries(dias.map(d => [d.fecha, d]));
+const fechasOrdenadas = dias.map(d => d.fecha);
+
+document.getElementById('header-local').textContent = `${DATA.local} · ${DATA.mes}`;
+document.getElementById('footer-fuente').textContent = `Fuente: ${DATA.generado}`;
+
+function hoyISO() {
+  const n = new Date();
+  const m = String(n.getMonth() + 1).padStart(2, '0');
+  const d = String(n.getDate()).padStart(2, '0');
+  return `${n.getFullYear()}-${m}-${d}`;
+}
+
+function fmtFechaLarga(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  const fecha = new Date(y, m - 1, d);
+  return fecha.toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long' });
+}
+
+let fechaActual = fechasOrdenadas.includes(hoyISO()) ? hoyISO() : fechasOrdenadas[0];
+let tabActual = 'desayuno';
+// Estado de ticks en memoria, llave = `${tiempo}|${categoria}|${item}`
+let checksDelDia = {};
+
+// --- Aplana cada dia en items individuales chequeables ---
+function addCat(bucket, categoria, value) {
+  if (!value) return;
+  const arr = Array.isArray(value) ? value : [value];
+  arr.forEach(item => bucket.push({ categoria, item }));
+}
+
+function flattenDia(d) {
+  const out = { desayuno: [], almuerzo: [], cena: [] };
+  if (!d) return out;
+
+  addCat(out.desayuno, 'Sándwich', d.desayuno.sandwich);
+  addCat(out.desayuno, 'Fruta', d.desayuno.fruta);
+  addCat(out.desayuno, 'Lácteo', d.desayuno.lacteo);
+  addCat(out.desayuno, 'Porción líquida', d.desayuno.porcion_liquida);
+
+  addCat(out.almuerzo, 'Sopa o crema', d.almuerzo.sopa_crema);
+  addCat(out.almuerzo, 'Salad bar', d.almuerzo.salad_bar);
+  addCat(out.almuerzo, 'Plato de fondo', d.almuerzo.plato_fondo);
+  addCat(out.almuerzo, 'Hipocalórico', d.almuerzo.hipocalorico);
+  addCat(out.almuerzo, 'Energético', d.almuerzo.energetico);
+  addCat(out.almuerzo, 'Postres', d.almuerzo.postres);
+  addCat(out.almuerzo, 'Bebestible celebración', d.almuerzo.bebestible);
+
+  addCat(out.cena, 'Sopa o crema', d.cena.sopa_crema);
+  addCat(out.cena, 'Salad bar', d.cena.salad_bar);
+  addCat(out.cena, 'Plato de fondo', d.cena.plato_fondo);
+  addCat(out.cena, 'Postres', d.cena.postres);
+  addCat(out.cena, 'Bebestible celebración', d.cena.bebestible);
+
+  return out;
+}
+
+function claveItem(tiempo, categoria, item) {
+  return `${tiempo}|${categoria}|${item}`;
+}
+
+// --- Sincronizacion con Google Sheets (via Apps Script Web App) ---
+function apiDisponible() {
+  return API_URL && !API_URL.startsWith('__');
+}
+
+async function cargarChecksDelDia(fecha) {
+  checksDelDia = {};
+  if (!apiDisponible()) {
+    document.getElementById('sync-status').textContent = 'Sin conexion a la planilla (modo solo local).';
+    return;
+  }
+  document.getElementById('sync-status').textContent = 'Cargando ticks guardados...';
+  try {
+    const resp = await fetch(`${API_URL}?fecha=${fecha}`);
+    const filas = await resp.json();
+    filas.forEach(f => {
+      checksDelDia[claveItem(f.tiempo, f.categoria, f.item)] = Boolean(f.checked);
+    });
+    document.getElementById('sync-status').textContent = 'Sincronizado con la planilla.';
+  } catch (err) {
+    document.getElementById('sync-status').textContent = 'No se pudo conectar a la planilla, mostrando vacio.';
+  }
+}
+
+async function guardarCheck(fecha, tiempo, categoria, item, checked) {
+  if (!apiDisponible()) return;
+  try {
+    await fetch(API_URL, {
+      method: 'POST',
+      // text/plain evita el preflight CORS que Apps Script no maneja bien
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ fecha, tiempo, categoria, item, checked }),
+    });
+  } catch (err) {
+    document.getElementById('sync-status').textContent = 'No se pudo guardar (revisa conexion).';
+  }
+}
+
+// --- Render ---
+function calcularPorcentaje(items, tiempo) {
+  if (items.length === 0) return { pct: 0, checked: 0, total: 0 };
+  let checked = 0;
+  items.forEach(it => {
+    if (checksDelDia[claveItem(tiempo, it.categoria, it.item)]) checked++;
+  });
+  return { pct: Math.round((checked / items.length) * 100), checked, total: items.length };
+}
+
+function claseBarra(pct) {
+  if (pct >= 80) return '';
+  if (pct >= 50) return 'media';
+  return 'baja';
+}
+
+function renderPanel(tiempo, items, etiqueta) {
+  const panel = document.getElementById(`panel-${tiempo}`);
+  if (items.length === 0) {
+    panel.innerHTML = '<p class="sin-datos">Sin items para este servicio.</p>';
+    return;
+  }
+  const { pct, checked, total } = calcularPorcentaje(items, tiempo);
+
+  const barra = `
+    <div class="progreso-wrap">
+      <div class="progreso-label">
+        <span>Cumplimiento ${etiqueta}</span>
+        <span>${pct}% (${checked}/${total})</span>
+      </div>
+      <div class="progreso-barra-bg">
+        <div class="progreso-barra-fill ${claseBarra(pct)}" style="width:${pct}%"></div>
+      </div>
+    </div>`;
+
+  const tarjetas = items.map((it, idx) => {
+    const key = claveItem(tiempo, it.categoria, it.item);
+    const marcado = Boolean(checksDelDia[key]);
+    const inputId = `chk-${tiempo}-${idx}`;
+    return `
+      <div class="item-card ${marcado ? 'checked' : ''}" data-key="${key}">
+        <label for="${inputId}">
+          <span class="categoria">${it.categoria}</span>
+          <span class="texto">${it.item}</span>
+        </label>
+        <input type="checkbox" id="${inputId}" data-tiempo="${tiempo}" data-categoria="${it.categoria}" data-item="${it.item.replace(/"/g, '&quot;')}" ${marcado ? 'checked' : ''}>
+      </div>`;
+  }).join('');
+
+  panel.innerHTML = barra + tarjetas;
+
+  panel.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+    cb.addEventListener('change', async (ev) => {
+      const { tiempo, categoria, item } = ev.target.dataset;
+      const checked = ev.target.checked;
+      checksDelDia[claveItem(tiempo, categoria, item)] = checked;
+      ev.target.closest('.item-card').classList.toggle('checked', checked);
+      renderPanel(tiempo, items, etiqueta); // refresca la barra de %
+      // vuelve a poner el foco despues de re-renderizar
+      document.getElementById(`chk-${tiempo}-${items.findIndex(it => it.item === item && it.categoria === categoria)}`)?.focus();
+      await guardarCheck(fechaActual, tiempo, categoria, item, checked);
+    });
+  });
+}
+
+async function render() {
+  const d = diasPorFecha[fechaActual];
+  document.getElementById('fecha-larga').textContent = fmtFechaLarga(fechaActual);
+  document.getElementById('btn-prev').disabled = fechaActual === fechasOrdenadas[0];
+  document.getElementById('btn-next').disabled = fechaActual === fechasOrdenadas[fechasOrdenadas.length - 1];
+
+  const sinDatos = document.getElementById('sin-datos');
+  if (!d) {
+    sinDatos.style.display = 'block';
+    ['desayuno', 'almuerzo', 'cena'].forEach(t => document.getElementById(`panel-${t}`).innerHTML = '');
+    return;
+  }
+  sinDatos.style.display = 'none';
+
+  await cargarChecksDelDia(fechaActual);
+  const flat = flattenDia(d);
+  renderPanel('desayuno', flat.desayuno, 'Desayuno/Once');
+  renderPanel('almuerzo', flat.almuerzo, 'Almuerzo');
+  renderPanel('cena', flat.cena, 'Cena');
+}
+
+function cambiarDia(offset) {
+  const idx = fechasOrdenadas.indexOf(fechaActual);
+  const nuevoIdx = idx + offset;
+  if (nuevoIdx >= 0 && nuevoIdx < fechasOrdenadas.length) {
+    fechaActual = fechasOrdenadas[nuevoIdx];
+    render();
+  }
+}
+
+document.getElementById('btn-prev').addEventListener('click', () => cambiarDia(-1));
+document.getElementById('btn-next').addEventListener('click', () => cambiarDia(1));
+document.getElementById('btn-refrescar').addEventListener('click', () => render());
+
+const tabs = ['desayuno', 'almuerzo', 'cena'];
+tabs.forEach(t => {
+  document.getElementById(`tabbtn-${t}`).addEventListener('click', () => {
+    tabActual = t;
+    tabs.forEach(other => {
+      const selected = other === t;
+      document.getElementById(`tabbtn-${other}`).setAttribute('aria-selected', selected);
+      document.getElementById(`panel-${other}`).classList.toggle('active', selected);
+    });
+  });
+});
+
+render();
+</script>
+</body>
+</html>
